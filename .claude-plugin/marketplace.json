@@ -24,6 +24,11 @@
       "name": "challenge",
       "source": "./challenge",
       "description": "Experimental. A cross-model second opinion for a conclusion you doubt: two independent headless Claude runs on one neutral brief, then a blind differential of where they converged and split. Every run starts two sessions plus a differential step, which uses plan quota or metered money; Fable is opt-in."
+    },
+    {
+      "name": "design",
+      "source": "./design",
+      "description": "Experimental. Design rules for any web UI work: shared principles, a measured audit, biases by application type, a per-project DESIGN.md that sets palette and type, and a strict brief template. Recommends Claude Fable for design work."
     }
   ]
 }
