@@ -105,8 +105,8 @@ tab or sheet, and what opens out, per class. Light and dark.>
    trigger opens that places every inventory row. Review it against this brief and revise
    anything that is what you would produce for any similar product.
 2. Build. Render every size at rest, and once with each panel or drawer open. Look at
-   every screenshot yourself: would someone take it for an established product of its
-   kind; could a stranger say in three seconds what it is for and what to press; is the
+   every screenshot yourself: does it look shipped and maintained, and like this product
+   rather than any other; could a stranger say in three seconds what it is for and what to press; is the
    brand colour present but in few places; is this the layout for this size or another
    one stretched; in a game, is the ornament on a few things or on everything? Fix what
    fails.

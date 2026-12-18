@@ -2,7 +2,7 @@
 
 Read this when a project has no `DESIGN.md`, or when its palette is being chosen or replaced. It holds ten complete palettes in three families, each with a light and a dark value for every token and each checked for contrast. Take one, move its hue to fit the subject, and write the result into `DESIGN.md`.
 
-Every palette here has the same structure, the one established products share: **a light neutral page that is not stark white, and one brand colour.** The families differ in how much tint the page carries and in which theme leads. None of them is a set of several colours.
+These are starting points for a product with no decided palette, to re-hue for its subject; a product's `DESIGN.md` overrides them. Each has the same structure: **a page that is not stark white or black, and one brand colour.** The families differ in how much tint the page carries and in which theme leads. None of them is a set of several colours.
 
 ## Choose in this order
 

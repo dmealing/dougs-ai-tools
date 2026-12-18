@@ -15,13 +15,13 @@ This version does not add a third set of rules. It was rebuilt from a set of rea
 
 | Principle | Too little | Too much |
 |---|---|---|
-| It looks like an established product of its kind | Cheap: loose alignment, default styling | Generated or in costume: a near-black dashboard with glowing accents, a cartoon or splash-art style on a product that is not one |
-| A light page, not stark white, and one restrained brand colour | Black and white | A hue per section, pastels everywhere, a black page |
+| It looks like an established product of its kind | Cheap: loose alignment, default styling | Generic, or a costume the product did not choose |
+| A light page, not stark white, and one restrained brand colour | Black and white | A hue per section, pastels everywhere |
 | One main task per screen, and the rest a step away | Features buried or lost | Every capability shown at once |
 | Polish over ornament | Flat boxes | Effects on every surface |
 | A layout for each device class | One layout shrunk | One layout stretched |
 
-They are defaults with a range. A project's `DESIGN.md` can set any of them differently by saying so, and nothing in the skill is a figure to maximise.
+The last three are quality rules for every product. The first two are look defaults only for a product with no decided look: a project's `DESIGN.md` sets its own palette, theme, type and mood, and products are meant to look different from each other.
 
 Anthropic's `frontend-design` skill already does the hard part: it makes the model take a point of view from the subject, plan before building, review the plan against the brief and recognise the looks it falls into by default. This skill loads it, defers to it, and covers what it does not:
 

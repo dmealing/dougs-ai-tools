@@ -2,7 +2,7 @@
 
 A website, a web application and a web game are three different kinds of object. Each has its own layout grammar, components and density. Decide which one a surface is before anything else, and build it in that system. Most bad generated UI is one system wearing another's clothes: an application laid out as a scrolling page, a game drawn as a dashboard, a product site that describes software without showing it.
 
-The skill's five principles hold in all three: an established look, a light page with one restrained brand colour, one main task per screen with the rest a step away, polish over ornament, and a layout for each device class. This file says what each means in each system. It does not add to them.
+The skill's quality rules hold in all three (one main task per screen with the rest a step away, polish over ornament, a layout for each device class), and its look defaults apply where a product has no decided look. This file says what each means in each system. It does not add to them.
 
 Choose by what the person does on the surface, not by what the company sells. (Splitting by surface is how [Impeccable](https://github.com/pbakaus/impeccable) organises its modes.)
 
