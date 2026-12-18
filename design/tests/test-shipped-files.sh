@@ -51,7 +51,7 @@ check "the skill points at its reference files" [ -n "$pointed_files" ]
 for pointed in $pointed_files; do
 	check "the skill points at a shipped file: $pointed" [ -f "$skill_dir/$pointed" ]
 done
-for reference in types.md design-file.md brief.md audit.js check-palette.js; do
+for reference in systems.md palettes.md design-file.md brief.md audit.js check-palette.js; do
 	check "SKILL.md points at $reference" grep -qF "\${CLAUDE_SKILL_DIR}/$reference" "$skill"
 done
 
@@ -68,5 +68,6 @@ else
 	pass "the skill pre-approves no tools"
 fi
 check "the skill is under 200 lines" [ "$(wc -l <"$skill" | tr -d ' ')" -lt 200 ]
+
 
 finish shipped-file

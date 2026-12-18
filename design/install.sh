@@ -23,7 +23,7 @@ fi
 {
 	skill_name=design
 	skill_src="$here/skills/design"
-	skill_files='SKILL.md types.md design-file.md brief.md audit.js check-palette.js'
+	skill_files='SKILL.md systems.md palettes.md design-file.md brief.md audit.js check-palette.js'
 	skill_hint='Start a new Claude Code session. The skill loads when UI work starts, or run /design.'
 }
 

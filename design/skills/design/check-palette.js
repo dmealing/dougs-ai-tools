@@ -1,15 +1,23 @@
 #!/usr/bin/env node
-// Checks the palette table in a project design file against the contrast and
-// lightness rules of the design skill.
+// Checks a palette table against the contrast rules of the design skill.
 //
-//   node check-palette.js <path to DESIGN.md>
+//   node check-palette.js <file>              the first palette table in the file
+//   node check-palette.js <file> "<heading>"  the table under that heading
 //
-// It reads the first table whose rows look like
+// A palette table has rows that look like
 //   | `token` | `#RRGGBB` | `#RRGGBB` | ...
-// and treats the two colour columns as two themes. Which is light and which is
-// dark is worked out from the page colour. Prints one line per check and exits
-// 0 when every check passes, 1 when one fails, 2 when the file has no usable
-// table.
+// and the two colour columns are two themes. A table with one colour column is
+// a single theme. Which theme is light and which is dark is worked out from
+// the page colour.
+//
+// The thirteen core tokens are required. Bands and extra accents are optional:
+// any token that has an `on-` partner (`band-1` and `on-band-1`, `accent-2`
+// and `on-accent-2`) is checked as text on a fill, and a band without one is a
+// failure, because nothing says what colour its text is.
+//
+// Prints one line per check and exits 0 when every check passes, 1 when one
+// fails, 2 when the file has no usable table. A line starting `note` is advice
+// and does not fail the check.
 'use strict';
 
 const fs = require('fs');
@@ -30,12 +38,11 @@ const PAIRS = [
   ['accent', 'page', 3], ['accent', 'surface', 3],
 ];
 
+const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+const linear = (v, knee) => (v <= knee ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
 const luminance = (hex) => {
-  const channel = (i) => {
-    const v = parseInt(hex.slice(i, i + 2), 16) / 255;
-    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-  };
-  return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+  const [r, g, b] = channels(hex).map((v) => linear(v, 0.03928));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 const contrast = (a, b) => {
   const la = luminance(a);
@@ -46,10 +53,21 @@ const lightness = (hex) => {
   const y = luminance(hex);
   return y > 0.008856 ? 116 * Math.cbrt(y) - 16 : 903.3 * y;
 };
+// OKLCH chroma: how far a colour is from grey.
+const chroma = (hex) => {
+  const [r, g, b] = channels(hex).map((v) => linear(v, 0.04045));
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return Math.hypot(
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
+  );
+};
 
-const file = process.argv[2];
+const [file, heading] = process.argv.slice(2);
 if (!file) {
-  console.error('usage: node check-palette.js <path to DESIGN.md>');
+  console.error('usage: node check-palette.js <file> ["<heading of one palette>"]');
   process.exit(2);
 }
 let source;
@@ -60,15 +78,39 @@ try {
   process.exit(2);
 }
 
-const row = /^\s*\|\s*`([a-z][a-z-]*)`\s*\|\s*`(#[0-9a-fA-F]{6})`\s*\|\s*`(#[0-9a-fA-F]{6})`\s*\|/;
+let lines = source.split('\n');
+if (heading) {
+  const wanted = heading.trim().toLowerCase();
+  const title = (line) => line.replace(/^#+\s*/, '').trim().toLowerCase();
+  const start = lines.findIndex((line) => /^#+\s/.test(line) && title(line) === wanted);
+  if (start === -1) {
+    console.error('check-palette: no heading "' + heading + '" in ' + file);
+    process.exit(2);
+  }
+  const depth = lines[start].match(/^#+/)[0].length;
+  let end = lines.length;
+  for (let i = start + 1; i < lines.length; i += 1) {
+    const next = lines[i].match(/^(#+)\s/);
+    if (next && next[1].length <= depth) {
+      end = i;
+      break;
+    }
+  }
+  lines = lines.slice(start + 1, end);
+}
+
+const row = /^\s*\|\s*`([a-z][a-z0-9-]*)`\s*\|\s*`(#[0-9a-fA-F]{6})`\s*\|(?:\s*`(#[0-9a-fA-F]{6})`\s*\|)?/;
 const themes = [{}, {}];
-for (const line of source.split('\n')) {
+let columns = 2;
+for (const line of lines) {
   const match = line.match(row);
   if (!match || match[1] in themes[0]) continue;
   themes[0][match[1]] = match[2];
-  themes[1][match[1]] = match[3];
+  if (match[3]) themes[1][match[1]] = match[3];
+  else columns = 1;
 }
-const missing = REQUIRED.filter((token) => !(token in themes[0]));
+if (columns === 1) themes.pop();
+const missing = REQUIRED.filter((token) => themes.some((theme) => !(token in theme)));
 if (missing.length > 0) {
   console.error('check-palette: no palette table with these tokens: ' + missing.join(', '));
   process.exit(2);
@@ -80,25 +122,46 @@ const report = (ok, text) => {
   console.log((ok ? 'ok   - ' : 'FAIL - ') + text);
 };
 
-for (const theme of themes) {
-  const pageLightness = lightness(theme.page);
-  const name = pageLightness < 50 ? 'dark' : 'light';
-  const rounded = Math.round(pageLightness * 10) / 10;
-  const [lowest, highest] = name === 'dark' ? [10, 16] : [93, 98];
-  report(
-    pageLightness >= lowest && pageLightness <= highest,
-    name + ': page lightness L* ' + rounded + ' is between ' + lowest + ' and ' + highest
-  );
+const names = themes.map((theme) => (lightness(theme.page) < 50 ? 'dark' : 'light'));
+if (names.length === 2 && names[0] === names[1]) names[1] += ' 2';
+
+themes.forEach((theme, index) => {
+  const name = names[index];
+  const page = theme.page.toLowerCase();
+  report(page !== '#ffffff' && page !== '#000000', name + ': page is not pure white or pure black');
   const text = theme.text.toLowerCase();
   report(text !== '#000000' && text !== '#ffffff', name + ': text is not pure black or white');
-  for (const [front, back, minimum] of PAIRS) {
+
+  const pairs = PAIRS.slice();
+  for (const token of Object.keys(theme)) {
+    if (token === 'on-accent' || !token.startsWith('on-')) continue;
+    const fill = token.slice(3);
+    if (fill in theme) pairs.push([token, fill, 4.5]);
+    else report(false, name + ': ' + token + ' has no ' + fill + ' to sit on');
+  }
+  for (const token of Object.keys(theme)) {
+    if (/^(band|accent)-\d+$/.test(token) && !('on-' + token in theme)) {
+      report(false, name + ': ' + token + ' has no on-' + token + ' for its text');
+    }
+  }
+  for (const [front, back, minimum] of pairs) {
     const ratio = contrast(theme[front], theme[back]);
     report(
       ratio >= minimum,
       name + ': ' + front + ' on ' + back + ' is ' + ratio.toFixed(1) + ' to 1 (needs ' + minimum + ')'
     );
   }
-}
+
+  const tint = chroma(theme.page);
+  const light = lightness(theme.page);
+  const coloured = Object.keys(theme).some((token) => /^band-\d+$/.test(token));
+  if (light > 96 && tint < 0.01 && !coloured) {
+    console.log(
+      'note - ' + name + ': page ' + theme.page + ' is white or grey-white and the palette has no bands. ' +
+      'Fine if that was chosen; it is not the default.'
+    );
+  }
+});
 
 if (failures > 0) {
   console.log(failures + ' palette check(s) failed');
