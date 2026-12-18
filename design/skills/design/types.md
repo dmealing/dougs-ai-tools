@@ -71,7 +71,7 @@ A product often has more than one surface. A game with a marketing site and an a
 
 - **Focal point:** what needs attention or action now. Totals come second.
 - **Palette:** nearly monochrome. Colour means status and almost nothing else; the accent may simply be the text colour. A screen with nothing wrong has very little colour on it.
-- **Type:** one neutral family with fixed-width digits; 14px for tables and forms, 12px for timestamps only.
+- **Type:** one neutral family with fixed-width digits; 14px for tables and forms, 12px for timestamps only on desktop, 13px on phones.
 - **Density:** compact. Table rows 32 to 40px. Numbers right-aligned, text left-aligned, nothing centred. Row dividers only: no vertical cell borders and no zebra stripes. Sticky header row.
 - **Shape:** small radii. Headline figures are plain text, four at most, not boxed tiles with coloured edges.
 - **Charts:** encode by length and position (bars, lines). No pies, gauges or 3D. Colour marks a category or a status, not a magnitude.

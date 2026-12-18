@@ -138,7 +138,7 @@ When the user has to choose a direction, show two or three clearly different dir
 | Background colours | 8 or fewer |
 | Corner radii | 3 or fewer |
 | Text failing contrast | 0 |
-| Page lightness (L*) | 10 to 98.6 |
+| Page lightness (L*) | 10 to 16 on a dark page, 93 to 98 on a light page |
 
 It also reports page height, gradients, shadows, letter-spaced text and small text under 7 to 1 for you to judge. Text over an image or gradient is counted apart as `lowContrastOnImage`, because its real contrast cannot be computed: check it by eye. The audit cannot see whether a page is well composed; that is what the screenshots are for.
 

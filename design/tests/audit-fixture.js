@@ -167,6 +167,22 @@ body.style.backgroundColor = 'rgb(0, 0, 0)';
 const black = JSON.parse(audit());
 expect('a pure black page is reported', black.over.includes('pageLightness 0 < 10'), true);
 
+const pageOver = () => JSON.parse(audit()).over.filter((line) => line.startsWith('pageLightness'));
+body.style.backgroundColor = 'rgb(60, 60, 60)';
+expect('a mid-grey dark page is over target', pageOver(), ['pageLightness 25.3 > 16']);
+body.style.backgroundColor = 'rgb(252, 252, 252)';
+expect('a near-white light page is over target', pageOver(), ['pageLightness 99 > 98']);
+body.style.backgroundColor = 'rgb(240, 240, 240)';
+expect('a light page at L* 95 passes', pageOver(), []);
+body.style.backgroundColor = 'rgb(31, 31, 31)';
+expect('a dark page at L* 12 passes', pageOver(), []);
+body.style.backgroundColor = 'rgb(245, 244, 239)';
+expect('a light page at L* 96 passes', pageOver(), []);
+body.style.backgroundColor = 'rgb(225, 225, 225)';
+expect('a light page under L* 93 is over target', pageOver(), ['pageLightness 89.5 < 93']);
+body.style.backgroundColor = 'rgb(60, 60, 60)';
+expect('the limits can be overridden', JSON.parse(audit({ maxDarkPageLightness: 30 })).over.filter((line) => line.startsWith('pageLightness')), []);
+
 if (failures > 0) {
   console.log(failures + ' audit check(s) failed');
   process.exit(1);

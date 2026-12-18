@@ -57,6 +57,14 @@ check "faint secondary text is refused" output_has '^FAIL - dark: muted on page'
 check "white text on a bright accent is refused" output_has '^FAIL - dark: on-accent on accent'
 check "a bright accent on a white page is refused" output_has '^FAIL - light: accent on page'
 
+sed -e 's/#F5F4EF/#FCFCFC/' -e 's/#1C1D1A/#3C3C3C/' "$skill_dir/design-file.md" >"$work/bright-page.md"
+palette_status "$work/bright-page.md"
+check "a dark page above L* 16 is refused" output_has '^FAIL - dark: page lightness L\* 25.3 is between 10 and 16'
+check "a light page above L* 98 is refused" output_has '^FAIL - light: page lightness L\* 99 is between 93 and 98'
+palette_status "$skill_dir/design-file.md"
+check "a dark page at L* 10.6 is accepted" output_has '^ok   - dark: page lightness L\* 10.6 is between 10 and 16'
+check "a light page at L* 96 is accepted" output_has '^ok   - light: page lightness L\* 96.1 is between 93 and 98'
+
 palette_status "$here/fixtures/no-palette.md"
 check "a file with no palette table exits 2" [ "$status" -eq 2 ]
 check "a file with no palette table says which tokens are missing" output_has 'no palette table with these tokens: page'

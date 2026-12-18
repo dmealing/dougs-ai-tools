@@ -33,7 +33,7 @@ With no `DESIGN.md`, the skill starts from a bias for the kind of product: game,
 
 `DESIGN.md` at the repository root states one product's design: application type, personality, a palette table with a light and a dark value for each of thirteen tokens, the accent and what it means, fonts and sizes, density, shape, imagery, motion, a "Never" list and a brief block ready to paste into a prompt. When it exists it overrides the type biases. It cannot lower the accessibility floors (contrast, visible focus, target size, minimum text size).
 
-The format and a complete example are in [design-file.md](https://github.com/dmealing/dougs-ai-tools/blob/main/design/skills/design/design-file.md). A file written to the [Google Labs `design.md` specification](https://github.com/google-labs-code/design.md) is read too; the same page says how its sections map.
+The format and a complete example are in [design-file.md](https://github.com/dmealing/dougs-ai-tools/blob/main/design/skills/design/design-file.md).
 
 ### The two scripts
 
@@ -96,7 +96,7 @@ Descriptions come from each project's own README or source, read in December 202
 
 - **Anthropic's [`frontend-design` skill](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md)** tells the model to identify the product and audience first, plan a compact token system, build, and critique its own work, with a list of generic looks to avoid and a floor for responsiveness, focus, reduced motion and contrast. It is shorter and pushes harder for a distinctive result. Better when you want one striking page with no setup. It does not measure the result and has no per-project file, so the second page is designed afresh.
 - **[Impeccable](https://github.com/pbakaus/impeccable)** is a larger design toolkit that installs as agent skills, with commands to critique, audit, polish and document a design, files of its own (`PRODUCT.md`, `DESIGN.md`) and a detector with dozens of rules for generated-looking patterns. Better if you want many commands and a detector, or you work across several agents. This skill is smaller: one skill, four reference files and two scripts.
-- **The [Google Labs `design.md` specification](https://github.com/google-labs-code/design.md)** defines a `DESIGN.md` that pairs Markdown prose with YAML design tokens for describing a visual identity to an agent. Better if you want a machine-readable token file that other tools consume. This skill reads such a file; its own format is plain Markdown with a fixed palette of thirteen tokens and a brief block.
+- **The [Google Labs `design.md` specification](https://github.com/google-labs-code/design.md)** defines a `DESIGN.md` that pairs Markdown prose with YAML design tokens for describing a visual identity to an agent. Better if you want a machine-readable token file that other tools consume. This skill does not read that format; its own is plain Markdown with a fixed palette of thirteen tokens and a brief block.
 
 ### Where this differs
 

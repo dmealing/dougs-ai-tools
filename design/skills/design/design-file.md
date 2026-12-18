@@ -50,6 +50,7 @@ Plain Markdown with these sections, in this order. Keep it to about a hundred li
 
 Every pairing that puts text on a background must be computed, not judged by eye. `check-palette.js`, beside this file, does it: `node check-palette.js DESIGN.md`. It checks:
 
+- The `page` colour of each theme: L* 10 to 16 for a dark page, 93 to 98 for a light page.
 - `text` on `page`, `surface`, `raised` and `accent-soft`: 7 to 1 or better.
 - `muted` and `accent-text` on `page`, `surface` and `raised`: 4.5 to 1 or better.
 - `on-accent` on `accent`: 4.5 to 1 or better.
@@ -57,23 +58,6 @@ Every pairing that puts text on a background must be computed, not judged by eye
 - `accent` against `page` and `surface`: 3 to 1 or better.
 
 In a light theme a bright accent often cannot pass as a button fill; use a darker shade of the same hue there. The accent keeps its meaning across themes, not its exact value.
-
-## A file written to another convention
-
-The same file name is used by the Google Labs `design.md` specification, which pairs Markdown prose with YAML design tokens. A file written to that convention is read as follows; nothing needs converting.
-
-| Their section | Read as |
-|---|---|
-| Overview, or Brand and Style | Application type and Personality |
-| Colors | Palette and Accent |
-| Typography | Type |
-| Layout | Density and layout |
-| Elevation and Depth, Shapes | Shape |
-| Motion | Motion |
-| Components | Density and layout, Shape |
-| Do's and Don'ts | Never |
-
-Token values in YAML are used as given. Where such a file has no value for one of the thirteen tokens, derive it from the values it does have and say which you derived.
 
 ## Example
 

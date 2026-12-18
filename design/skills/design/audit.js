@@ -23,8 +23,10 @@
       maxBackgrounds: 8, // page, surface, raised, accent, soft accent, status tints
       maxRadii: 3,
       maxLowContrast: 0,
-      minPageLightness: 10, // CIE L*: darker than this reads as black
-      maxPageLightness: 98.6, // lighter than this is pure white
+      minDarkPageLightness: 10, // CIE L*: a dark page darker than this reads as black
+      maxDarkPageLightness: 16, // a dark page lighter than this is mid grey
+      minLightPageLightness: 93, // a light page darker than this is grey
+      maxLightPageLightness: 98, // a light page lighter than this is near pure white
     },
     options
   );
@@ -253,11 +255,14 @@
   if (measures.belowFloor > 0) {
     over.push('belowFloor ' + measures.belowFloor + ' text elements under ' + target.minPx + 'px');
   }
-  if (measures.pageLightness < target.minPageLightness) {
-    over.push('pageLightness ' + measures.pageLightness + ' < ' + target.minPageLightness);
+  const darkPage = measures.pageLightness < 50;
+  const lowestPage = darkPage ? target.minDarkPageLightness : target.minLightPageLightness;
+  const highestPage = darkPage ? target.maxDarkPageLightness : target.maxLightPageLightness;
+  if (measures.pageLightness < lowestPage) {
+    over.push('pageLightness ' + measures.pageLightness + ' < ' + lowestPage);
   }
-  if (measures.pageLightness > target.maxPageLightness) {
-    over.push('pageLightness ' + measures.pageLightness + ' > ' + target.maxPageLightness);
+  if (measures.pageLightness > highestPage) {
+    over.push('pageLightness ' + measures.pageLightness + ' > ' + highestPage);
   }
 
   return JSON.stringify({ measures, target, over });

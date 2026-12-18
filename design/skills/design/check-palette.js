@@ -84,14 +84,11 @@ for (const theme of themes) {
   const pageLightness = lightness(theme.page);
   const name = pageLightness < 50 ? 'dark' : 'light';
   const rounded = Math.round(pageLightness * 10) / 10;
-  if (name === 'dark') {
-    report(pageLightness >= 10, name + ': page lightness L* ' + rounded + ' is 10 or more');
-  } else {
-    report(
-      pageLightness >= 93 && pageLightness <= 98.6,
-      name + ': page lightness L* ' + rounded + ' is between 93 and 98.6'
-    );
-  }
+  const [lowest, highest] = name === 'dark' ? [10, 16] : [93, 98];
+  report(
+    pageLightness >= lowest && pageLightness <= highest,
+    name + ': page lightness L* ' + rounded + ' is between ' + lowest + ' and ' + highest
+  );
   const text = theme.text.toLowerCase();
   report(text !== '#000000' && text !== '#ffffff', name + ': text is not pure black or white');
   for (const [front, back, minimum] of PAIRS) {
