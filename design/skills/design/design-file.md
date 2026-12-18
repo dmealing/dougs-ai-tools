@@ -9,6 +9,7 @@ Write it once, when a product is designed or restyled. Change it when the design
 - **Overrides:** which theme is the default, the palette, the accent and its meaning, the fonts and sizes, density, shape, imagery, motion, and the application-type bias as a whole.
 - **Adds to:** the list of defaults to avoid. A project's own "Never" list is applied on top of the skill's.
 - **Cannot lower:** the floors in the skill's section 2.7 (contrast, focus, target size, minimum text size). If a design file breaks one, the floor holds and the user is told.
+- **Cannot remove a feature.** The file decides how a screen looks, not what it does. No density, shape or "Never" line in it is a reason to drop, merge or hide a control, stat or action on a screen that already exists. The feature inventory (the skill's section 1.4) decides what is on the screen.
 - **May allow by name** something on the skill's list of defaults to avoid, when it is a real choice for this product: a book-like product may ask for thin rules, a product with real sequence may number its steps.
 
 ## Format
@@ -18,13 +19,13 @@ Plain Markdown with these sections, in this order. Keep it to about a hundred li
 | Section | What goes in it |
 |---|---|
 | `# Design: <product>` | One line saying which surfaces the file covers. |
-| `## Application type` | What the product is and which type biases apply to which surface. |
+| `## Application type` | What the product is and which type biases apply to which surface. Name every control-dense surface here: that is what tells the agent that density is the goal there and that the audit runs with `{ type: 'control-dense' }`. |
 | `## Personality` | Two or three sentences and three words. Say what it is and what it is not. |
 | `## Palette` | A table of the thirteen tokens with a value for the default theme and a value for the other, then any signature surface. State which theme is the default and why. |
 | `## Accent` | The accent colour and the one thing it means. What status colours mean in this product. |
 | `## Type` | One or two families and what each is for. A table of at most six sizes with the use of each. Line height and column width for reading text. |
-| `## Density and layout` | How full a screen is. The focal point of each main screen. Row heights, spacing scale, what goes one click away. |
-| `## Shape` | Corner radii per kind of element. Where outlines and shadows are allowed. |
+| `## Density and layout` | How full a screen is. The focal point of each main screen. Row heights and the spacing scale. For a control-dense surface, the panels and what each one holds. Anything that sits behind a tap, each with the date the owner agreed to it. |
+| `## Shape` | Corner radii per kind of element. Where outlines and shadows are allowed. For a control-dense surface, which level is grouped by a surface step and which by a rule. |
 | `## Imagery and icons` | The one illustration or photographic style, the icon set, and what is never shown. |
 | `## Motion` | What moves, how fast, and the one signature moment if there is one. |
 | `## Never` | The project's own ban list. |
@@ -150,5 +151,5 @@ Green as the accent. A second accent. Sale banners in red. Countdown timers. Sto
 > **Type.** One humanist sans, weights 400 and 600, fixed-width digits. Sizes 13, 16, 18, 22, 30, 44px and no others.
 > **Shape.** 8px corners on cards, 6px on controls. No outlines except inputs and focus.
 > **Never.** Green as the accent, a second accent, red sale banners, timers, stock photographs, text over photographs, late costs.
-> **Process.** Token plan first; build; render at 1440 by 900 and 390 by 844 in both themes; look; measure with the audit; report the numbers and any rule bent.
+> **Process.** Inventory every existing screen first and account for every row; token plan; build; render at 1440 by 900 and 390 by 844 in both themes; look; measure with the audit; report the inventory, the numbers and any rule bent.
 ```

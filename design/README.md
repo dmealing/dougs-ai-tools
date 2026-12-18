@@ -2,7 +2,7 @@
 
 > **Experimental.** The rules, the targets and the design-file format may change. Tell us what breaks.
 
-A Claude Code skill for any work that changes how a web page or app screen looks. It gives the agent a short set of rules that hold for every product, biases for each kind of application, a per-project `DESIGN.md` that fixes the palette and type, a brief template for asking a model to design, and two scripts that measure the result. It recommends Claude Fable for design work and tells you so before it starts.
+A Claude Code skill for any work that changes how a web page or app screen looks. It gives the agent a short set of rules that hold for every product, a feature inventory that stops a redesign losing controls, biases for each kind of application, a per-project `DESIGN.md` that fixes the palette and type, a brief template for asking a model to design, and two scripts that measure the result. It recommends Claude Fable for design work and tells you so before it starts.
 
 ## The problem
 
@@ -18,26 +18,37 @@ When UI work starts, the agent:
 
 1. **Checks the model.** If the session is not on Claude Fable it says so once and asks whether to switch or continue. It never switches by itself.
 2. **Reads `DESIGN.md`** at the repository root if there is one, and uses its values exactly. If there is none and the work is a new design or a restyle, it works out the application type, decides the values and writes the file first.
-3. **Follows the shared rules**: thirteen named colours and no others; a page that is never pure white or black; light and dark built from the same names; depth from three surface steps instead of outlines; two font families and six sizes at most; nothing under 12px; one accent with one meaning; one focal point per screen; every state designed; motion that answers an action.
-4. **Avoids the known defaults**: gradient heroes, glass and glow, capitalised labels over every heading, three identical feature cards, stat rows, emoji icons, and the rest of the list.
-5. **Writes the token plan before code**, sketches each screen in text, builds, takes screenshots at desktop and phone size in both themes, and looks at them.
-6. **Measures** with `audit.js` and reports the numbers before and after, with each rule it bent.
+3. **Lists every feature of a screen that already exists**, before it redesigns or restyles it: each control, stat, action and piece of information, one row each. The new design accounts for every row.
+4. **Follows the shared rules**: thirteen named colours and no others; a page that is never pure white or black; light and dark built from the same names; depth from three surface steps; two font families and six sizes at most; nothing under 12px; one accent with one meaning; one focal point per screen; every state designed; motion that answers an action.
+5. **Avoids the known defaults**: gradient heroes, glass and glow, capitalised labels over every heading, three identical feature cards, stat rows, emoji icons, and the rest of the list.
+6. **Writes the token plan before code**, sketches each screen in text, builds, takes screenshots at desktop and phone size in both themes, and looks at them.
+7. **Measures** with `audit.js` and reports the inventory and the numbers before and after, with each rule it bent.
 
 It applies only to work with a visual effect.
 
+### The feature inventory
+
+A model asked to make a screen look better tends to make it emptier: fewer panels, fewer buttons, detail moved into menus. On a page people read that is often right. On a screen people operate it removes what they came for.
+
+So before any redesign or restyle of an existing screen, the agent writes a table with four columns: the screen, the element, its kind (control, stat, action or information) and where it goes. Where it goes has three values: kept, moved (still on screen, somewhere else), or behind a tap. Behind a tap needs the owner's explicit yes for that row. Nothing is dropped: only the owner removes a feature, and the row then says so.
+
+The inventory is shown with the work, beside any variations and in the final report, with its counts. No rule or target in the skill is a reason to lose a row.
+
 ### Application types
 
-With no `DESIGN.md`, the skill starts from a bias for the kind of product: game, consumer app, marketing site, developer tool and docs, dashboard and admin, content and reading, commerce and booking, or ambient display. Each gives a default theme, palette tendency, type, density, shape and motion. They are tendencies, not palettes: two products of one type should still look different.
+With no `DESIGN.md`, the skill starts from a bias for the kind of product: control-dense, game, consumer app, marketing site, developer tool and docs, dashboard and admin, content and reading, commerce and booking, or ambient display. Each gives a default theme, palette tendency, type, density, shape and motion. They are tendencies, not palettes: two products of one type should still look different.
+
+**Control-dense** is for a screen that is operated, not read: a game table, a live dashboard, a console, an editor, a pro or creative tool. Density is the goal there. Panels stay full and open, rows are compact, and controls may be grouped by a surface step or by a rule. The rules that ask for less (a cap on outlined elements, "say each fact once", "detail one click away") do not apply to it. Quality comes from hierarchy, alignment, consistency, the type scale and the shared colour rules, not from removal. The rest still holds: soft backgrounds, both themes from one set of names, six sizes, the 12px floor, contrast, one accent.
 
 ### The project design file
 
-`DESIGN.md` at the repository root states one product's design: application type, personality, a palette table with a light and a dark value for each of thirteen tokens, the accent and what it means, fonts and sizes, density, shape, imagery, motion, a "Never" list and a brief block ready to paste into a prompt. When it exists it overrides the type biases. It cannot lower the accessibility floors (contrast, visible focus, target size, minimum text size).
+`DESIGN.md` at the repository root states one product's design: application type, personality, a palette table with a light and a dark value for each of thirteen tokens, the accent and what it means, fonts and sizes, density, shape, imagery, motion, a "Never" list and a brief block ready to paste into a prompt. When it exists it overrides the type biases. It cannot lower the accessibility floors (contrast, visible focus, target size, minimum text size), and it cannot remove a feature: it decides how a screen looks, not what it does.
 
 The format and a complete example are in [design-file.md](https://github.com/dmealing/dougs-ai-tools/blob/main/design/skills/design/design-file.md).
 
 ### The two scripts
 
-- **`audit.js`** is one function. Run inside a rendered page (a devtools evaluate call, Playwright's `page.evaluate`, or the console) it reads the computed style of every visible element and returns JSON: font sizes, smallest text, monospace and capitals share, outlined elements, colours, radii, text failing contrast and page lightness, each against a target, with a list of the measures that are over.
+- **`audit.js`** is one function. Run inside a rendered page (a devtools evaluate call, Playwright's `page.evaluate`, or the console) it reads the computed style of every visible element and returns JSON: font sizes, smallest text, monospace and capitals share, outlined elements, colours, radii, text failing contrast and page lightness, each against a target, with a list of the measures that are over. Called with `{ type: 'control-dense' }` it reports the share of outlined elements as information and does not fail the page for it; every other target still holds. It also counts the controls on the page (links, buttons, inputs and elements with a control role), with no target, so a redesign that has fewer than the page it replaced shows up in the numbers.
 - **`check-palette.js`** checks the palette table of a `DESIGN.md` before anything is built: `node check-palette.js DESIGN.md`. It computes the contrast of every text and background pairing in both themes and the lightness of each page colour, and exits non-zero if one fails.
 
 Neither sees whether a page is well composed. The screenshots are for that.
@@ -103,12 +114,14 @@ Descriptions come from each project's own README or source, read in December 202
 - **It counts.** The targets are numbers (six sizes, a 12px floor, 5% monospace, zero contrast failures) and the audit reports them before and after, so "looks better" has a table behind it.
 - **The palette is checked before anything is built**, by script, in both themes.
 - **Biases by application type.** A dashboard, a reading site and a wall display get different defaults for theme, text size, density and motion.
+- **It will not trade features for tidiness.** A redesign starts from a list of everything the screen does and has to account for every row. Screens that are meant to be dense are a type of their own, with no pressure to thin them out.
 - **It says which model to use,** and leaves the choice with you.
 
 ### Where it is weaker
 
 - **It is opinionated.** One accent, six sizes and thirteen colours suit most product UI and will feel tight for an expressive marketing page.
 - **Measurement is not judgment.** A page can pass every target and still be dull or badly composed.
+- **The inventory is only as complete as the look that made it.** A control inside a state, menu or role the agent never opened is not in the list, and the audit's count of controls misses anything built from a plain element with a click handler. Read the inventory before you approve a direction.
 - **The audit needs a browser tool** and `check-palette.js` needs `node`. Without them the skill is rules only.
 - **The targets come from the author's review of a set of real pages and from published guidance, not from a study.** They are a starting point.
 - **Lists of defaults to avoid go stale** as models and fashions change. The skill says so and leans on the design file instead, but the list will need revising.
@@ -119,7 +132,7 @@ Descriptions come from each project's own README or source, read in December 202
 sh design/tests/run.sh
 ```
 
-The tests cover the installer, run `audit.js` against a hand-built fake page with no browser, run `check-palette.js` against the example design file and against a palette that breaks the rules, and check that the skill, its reference files and the manifests agree with each other. The script tests need `node` and are skipped without it.
+The tests cover the installer, run `audit.js` against a hand-built fake page with no browser (as a general page and as a control-dense one), run `check-palette.js` against the example design file and against a palette that breaks the rules, and check that the skill, its reference files and the manifests agree with each other. The script tests need `node` and are skipped without it.
 
 ## Licence
 
