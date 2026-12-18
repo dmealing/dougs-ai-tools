@@ -9,6 +9,19 @@
   // Run it once per viewport and theme. `over` lists every measure that is
   // past its target; an empty list is a pass. Targets can be overridden:
   //   (options) => ...   called with, for example, { maxSizes: 5, minPx: 14 }
+  //
+  // Pass { type: 'control-dense' } for a screen that is operated, not read: a
+  // game table, a live dashboard, an editor, a console. Density is the goal
+  // there, so a target that asks for less (the share of elements with a
+  // border) is not judged: its figure goes in `info` and never in `over`.
+  // Every other target still holds: the type scale, the size floor, contrast,
+  // the colour counts and the page lightness.
+  //
+  // `controls` counts the visible links, buttons, inputs and elements with a
+  // control role. It has no target in any type. Compare it with the same page
+  // before the change: a fall means a control may have been lost.
+  const { type, ...overrides } = options || {};
+  const controlDense = /^control[-_ ]?dense$/i.test(String(type || '').trim());
   const viewportWidth = window.innerWidth;
   const viewportHeight = window.innerHeight;
   const target = Object.assign(
@@ -18,7 +31,7 @@
       maxFamilies: 2, // font families outside code
       maxMonoShare: 0.05, // share of text in a monospace face, outside code
       maxUpperShare: 0.05, // share of text set in capitals
-      maxOutlinedShare: 0.1, // share of visible elements with a border
+      maxOutlinedShare: 0.1, // share of visible elements with a border; not judged when control-dense
       maxTextColors: 8, // text, muted, accent text, text on accent, 3 status, code
       maxBackgrounds: 8, // page, surface, raised, accent, soft accent, status tints
       maxRadii: 3,
@@ -28,7 +41,7 @@
       minLightPageLightness: 93, // a light page darker than this is grey
       maxLightPageLightness: 98, // a light page lighter than this is near pure white
     },
-    options
+    overrides
   );
 
   // Computed colours come back as rgb() or rgba() when they were written as hex,
@@ -112,9 +125,23 @@
     'LINE', 'POLYLINE', 'POLYGON', 'ELLIPSE', 'STOP', 'LINEARGRADIENT', 'RADIALGRADIENT',
   ]);
   const SIDES = ['Top', 'Right', 'Bottom', 'Left'];
+  // What a person can operate. A click handler on a plain element cannot be
+  // seen from here, so the count is a floor, good for comparing two versions
+  // of one page and not for anything else.
+  const CONTROL_TAGS = new Set(['BUTTON', 'SELECT', 'TEXTAREA', 'SUMMARY']);
+  const CONTROL_ROLES = new Set([
+    'button', 'link', 'tab', 'switch', 'checkbox', 'radio', 'slider', 'spinbutton', 'combobox',
+    'textbox', 'searchbox', 'option', 'menuitem', 'menuitemcheckbox', 'menuitemradio',
+  ]);
+  const isControl = (element, tag) => {
+    if (tag === 'A') return element.hasAttribute('href');
+    if (tag === 'INPUT') return element.getAttribute('type') !== 'hidden';
+    if (CONTROL_TAGS.has(tag)) return true;
+    return CONTROL_ROLES.has((element.getAttribute('role') || '').trim().toLowerCase());
+  };
 
   const seen = {
-    visible: 0, inView: 0, outlined: 0, gradients: 0, shadows: 0,
+    visible: 0, inView: 0, controls: 0, outlined: 0, gradients: 0, shadows: 0,
     text: 0, belowFloor: 0, mono: 0, upper: 0, tracked: 0,
     lowContrast: 0, lowContrastOnImage: 0, smallBelow7: 0,
     sizes: {}, families: {}, weights: {}, textColors: {}, backgrounds: {}, radii: {},
@@ -122,7 +149,8 @@
   let smallest = Infinity;
 
   for (const element of document.querySelectorAll('body *')) {
-    if (SKIP.has(element.tagName.toUpperCase())) continue;
+    const tag = element.tagName.toUpperCase();
+    if (SKIP.has(tag)) continue;
     const box = element.getBoundingClientRect();
     if (box.width < 1 || box.height < 1) continue;
     const style = getComputedStyle(element);
@@ -132,6 +160,7 @@
     if (!(box.bottom < 0 || box.top > viewportHeight || box.right < 0 || box.left > viewportWidth)) {
       seen.inView += 1;
     }
+    if (isControl(element, tag)) seen.controls += 1;
 
     const outlined = SIDES.some((side) => {
       const color = parseColor(style['border' + side + 'Color']);
@@ -210,6 +239,7 @@
     pageLightness: Math.round(lightness(page) * 10) / 10,
     visibleElements: seen.visible,
     elementsInView: seen.inView,
+    controls: seen.controls,
     outlined: seen.outlined,
     outlinedShare: share(seen.outlined, seen.visible),
     gradients: seen.gradients,
@@ -240,14 +270,21 @@
   };
 
   const over = [];
+  const info = [];
   const limit = (name, value, max) => {
     if (value > max) over.push(name + ' ' + value + ' > ' + max);
+  };
+  // A target that asks for less of something. On a control-dense page the
+  // figure is reported and not judged.
+  const reductionLimit = (name, value, max) => {
+    if (controlDense) info.push(name + ' ' + value + ' (not judged on a control-dense page)');
+    else limit(name, value, max);
   };
   limit('fontSizes', measures.fontSizes, target.maxSizes);
   limit('families', measures.families, target.maxFamilies);
   limit('monoShare', measures.monoShare, target.maxMonoShare);
   limit('upperShare', measures.upperShare, target.maxUpperShare);
-  limit('outlinedShare', measures.outlinedShare, target.maxOutlinedShare);
+  reductionLimit('outlinedShare', measures.outlinedShare, target.maxOutlinedShare);
   limit('textColors', measures.textColors, target.maxTextColors);
   limit('backgrounds', measures.backgrounds, target.maxBackgrounds);
   limit('radii', measures.radii, target.maxRadii);
@@ -265,5 +302,5 @@
     over.push('pageLightness ' + measures.pageLightness + ' > ' + highestPage);
   }
 
-  return JSON.stringify({ measures, target, over });
+  return JSON.stringify({ type: controlDense ? 'control-dense' : 'general', measures, target, over, info });
 }

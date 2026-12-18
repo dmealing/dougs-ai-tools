@@ -20,11 +20,15 @@ const BASE_STYLE = {
   color: 'rgb(28, 31, 26)',
 };
 
-// node(tag, style, text, children): one fake element. A hidden element has no box.
-function node(tag, style, text, children) {
+// node(tag, style, text, children, attributes): one fake element. A hidden
+// element has no box.
+function node(tag, style, text, children, attributes) {
   const element = {
     nodeType: 1,
     tagName: tag.toUpperCase(),
+    attributes: attributes || {},
+    hasAttribute(name) { return name in this.attributes; },
+    getAttribute(name) { return name in this.attributes ? this.attributes[name] : null; },
     style: Object.assign({}, BASE_STYLE, style),
     parentElement: null,
     childNodes: text ? [{ nodeType: 3, textContent: text }] : [],
@@ -107,7 +111,10 @@ function expect(description, actual, wanted) {
 
 const result = JSON.parse(audit());
 const m = result.measures;
-expect('the audit returns measures, target and over', Object.keys(result), ['measures', 'target', 'over']);
+expect('the audit returns type, measures, target, over and info', Object.keys(result), ['type', 'measures', 'target', 'over', 'info']);
+expect('a page is general unless a type is given', result.type, 'general');
+expect('nothing is set aside as information on a general page', result.info, []);
+expect('the fixture page has no controls', m.controls, 0);
 expect('hidden elements are not counted', m.visibleElements, 9);
 expect('text elements are counted', m.textElements, 7);
 expect('four font sizes are found', m.fontSizes, 4);
@@ -136,6 +143,54 @@ const relaxed = JSON.parse(
   audit({ minPx: 10, maxMonoShare: 0.2, maxUpperShare: 0.2, maxOutlinedShare: 0.2, maxLowContrast: 1 })
 );
 expect('targets can be overridden', relaxed.over, []);
+
+// A control-dense page: density is the goal, so the share of outlined elements
+// is reported and not judged. Every other target still holds.
+const dense = JSON.parse(audit({ type: 'control-dense' }));
+expect('a control-dense page is reported as one', dense.type, 'control-dense');
+expect('the type is not mistaken for a target', 'type' in dense.target, false);
+expect('a control-dense page is measured the same way', dense.measures, m);
+expect('outlines on a control-dense page are information', dense.info, [
+  'outlinedShare 0.111 (not judged on a control-dense page)',
+]);
+expect('every other target still holds on a control-dense page', dense.over, [
+  'monoShare 0.143 > 0.05',
+  'upperShare 0.143 > 0.05',
+  'lowContrast 1 > 0',
+  'belowFloor 1 text elements under 12px',
+]);
+expect('the type may be written with a space and capitals', JSON.parse(audit({ type: 'Control dense' })).type, 'control-dense');
+expect('any other type is judged as a general page', JSON.parse(audit({ type: 'dashboard' })).over, result.over);
+expect('a target can still be overridden on a control-dense page',
+  JSON.parse(audit({ type: 'control-dense', maxMonoShare: 0.2, maxUpperShare: 0.2, maxLowContrast: 1, minPx: 10 })).over, []);
+
+// A panel of bordered rows, each holding a control: far over the outline target.
+const rule = { borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: 'rgb(217, 214, 203)' };
+const panel = [];
+for (let i = 0; i < 12; i += 1) {
+  panel.push(node('div', rule, '', [], {}), node('button', rule, '', [], { type: 'button' }));
+}
+panel.push(
+  node('a', {}, '', [], { href: '/table' }),
+  node('a', {}, '', [], {}),
+  node('input', {}, '', [], { type: 'range' }),
+  node('input', {}, '', [], { type: 'hidden' }),
+  node('select', {}, '', [], {}),
+  node('div', {}, '', [], { role: 'tab' }),
+  node('div', {}, '', [], { role: 'note' }),
+  node('button', { display: 'none' }, '', [], {})
+);
+all.push(...panel);
+const busy = JSON.parse(audit());
+const busyDense = JSON.parse(audit({ type: 'control-dense' }));
+expect('links with a target, buttons, inputs, selects and control roles are counted', busy.measures.controls, 16);
+expect('a busy panel is over the outline target on a general page',
+  busy.over.filter((line) => line.startsWith('outlinedShare')), ['outlinedShare 0.625 > 0.1']);
+expect('the same panel is not failed for its outlines when control-dense',
+  busyDense.over.filter((line) => line.startsWith('outlinedShare')), []);
+expect('its outline share is still reported', busyDense.info, ['outlinedShare 0.625 (not judged on a control-dense page)']);
+expect('its controls are counted the same in both', busyDense.measures.controls, 16);
+all.splice(all.length - panel.length, panel.length);
 
 // Alpha written with a slash, as a number or a percentage.
 const strong = node('div', { borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: 'rgb(0 0 0 / 50%)' }, '');
