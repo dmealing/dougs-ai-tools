@@ -10,7 +10,7 @@
 // a single theme. Which theme is light and which is dark is worked out from
 // the page colour.
 //
-// The thirteen core tokens are required. Bands and extra accents are optional:
+// The thirteen core tokens are required. A brand field and extra accents are optional:
 // any token that has an `on-` partner (`band-1` and `on-band-1`, `accent-2`
 // and `on-accent-2`) is checked as text on a fill, and a band without one is a
 // failure, because nothing says what colour its text is.
@@ -157,8 +157,8 @@ themes.forEach((theme, index) => {
   const coloured = Object.keys(theme).some((token) => /^band-\d+$/.test(token));
   if (light > 96 && tint < 0.01 && !coloured) {
     console.log(
-      'note - ' + name + ': page ' + theme.page + ' is white or grey-white and the palette has no bands. ' +
-      'Fine if that was chosen; it is not the default.'
+      'note - ' + name + ': page ' + theme.page + ' is white or grey-white and the palette has no brand field. ' +
+      'Fine if that was chosen; a soft tint is the usual start.'
     );
   }
 });

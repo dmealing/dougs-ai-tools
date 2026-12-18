@@ -21,7 +21,8 @@ const BASE_STYLE = {
 };
 
 // node(tag, style, text, children, attributes, box): one fake element. A hidden
-// element has no box; any other is 200 by 20 unless a box is given.
+// element has no box; any other is 200 by 20 at the top of the page unless a
+// box is given. A box may carry `top` or `left` to move the element.
 function node(tag, style, text, children, attributes, box) {
   const element = {
     nodeType: 1,
@@ -37,7 +38,9 @@ function node(tag, style, text, children, attributes, box) {
       const hidden = this.style.display === 'none';
       const width = hidden ? 0 : (box ? box.width : 200);
       const height = hidden ? 0 : (box ? box.height : 20);
-      return { width, height, top: 0, bottom: height, left: 0, right: width };
+      const top = (box && box.top) || 0;
+      const left = (box && box.left) || 0;
+      return { width, height, top, bottom: top + height, left, right: left + width };
     },
     closest(selector) {
       const tags = selector.split(',').map((part) => part.trim().toUpperCase());
@@ -96,7 +99,7 @@ const all = [];
 global.window = { innerWidth: 1440, innerHeight: 900 };
 global.document = {
   body,
-  documentElement: { scrollHeight: 1800 },
+  documentElement: { scrollHeight: 1800, scrollWidth: 1440 },
   querySelectorAll: () => all,
   createElement: () => fakeCanvas(),
 };
@@ -115,10 +118,12 @@ const result = JSON.parse(audit());
 const m = result.measures;
 expect('the audit returns type, measures, target, over and info', Object.keys(result), ['type', 'measures', 'target', 'over', 'info']);
 expect('a page is judged as a website unless a type is given', result.type, 'website');
-expect('nothing is set aside as information on a website', result.info, []);
-expect('the fixture page has no controls', m.controls, 0);
+expect('a grey-white page is reported as information, not failed', result.info, ['pageBackground #f5f4ef is white or grey-white']);
+expect('the fixture page has no controls', [m.controls, m.controlsVisible, m.controlsInView], [0, 0, 0]);
 expect('hidden elements are not counted', m.visibleElements, 9);
 expect('text elements are counted', m.textElements, 7);
+expect('all of its text is on the first screen', m.textElementsInView, 7);
+expect('nothing on the fixture page carries an effect', [m.decorated, m.decoratedShare], [0, 0]);
 expect('four font sizes are found', m.fontSizes, 4);
 expect('sizes are listed smallest first', m.sizeList, '10px:1 14px:1 16px:4 28px:1');
 expect('the smallest size is reported', m.smallestPx, 10);
@@ -134,61 +139,61 @@ expect('the page background is read from the body', m.pageBackground, '#f5f4ef')
 expect('the page lightness is computed', m.pageLightness, 96.1);
 expect('the page chroma is computed', m.pageChroma, 0.007);
 expect('a page with no large coloured area has no coloured surfaces', m.colouredSurfaces, 0);
-expect('page height is reported', m.pageHeight, 1800);
+expect('page height and width are reported', [m.pageHeight, m.pageWidth], [1800, 1440]);
 expect('every measure past its target is listed', result.over, [
   'monoShare 0.143 > 0.05',
   'upperShare 0.143 > 0.05',
   'lowContrast 1 > 0',
   'belowFloor 1 text elements under 12px',
-  'colouredSurfaces 0 < 3',
-  'plainPage #f5f4ef is white or grey-white',
 ]);
 
 const relaxed = JSON.parse(
-  audit({ minPx: 10, maxMonoShare: 0.2, maxUpperShare: 0.2, maxLowContrast: 1, minColouredSurfaces: 0, allowPlainPage: true })
+  audit({ minPx: 10, maxMonoShare: 0.2, maxUpperShare: 0.2, maxLowContrast: 1 })
 );
 expect('targets can be overridden', relaxed.over, []);
 
-// A control-dense page: density is the goal, so the share of outlined elements
-// is reported and not judged. It takes the application's other targets.
+// A control-dense page: bordered rows are how a dense panel is read, so the
+// share of outlined elements is reported and not judged. It takes the
+// application's other targets.
 const dense = JSON.parse(audit({ type: 'control-dense' }));
 expect('a control-dense page is reported as one', dense.type, 'control-dense');
 expect('the type is not mistaken for a target', 'type' in dense.target, false);
 expect('a control-dense page is measured the same way', dense.measures, m);
 expect('outlines on a control-dense page are information', dense.info, [
   'outlinedShare 0.111 (not judged on a control-dense page)',
+  'pageBackground #f5f4ef is white or grey-white',
 ]);
 expect('every other target still holds on a control-dense page', dense.over, [
   'monoShare 0.143 > 0.05',
   'upperShare 0.143 > 0.05',
   'lowContrast 1 > 0',
   'belowFloor 1 text elements under 12px',
-  'colouredSurfaces 0 < 2',
-  'plainPage #f5f4ef is white or grey-white',
 ]);
 expect('the type may be written with a space and capitals', JSON.parse(audit({ type: 'Control dense' })).type, 'control-dense');
 expect('a type that is not known is judged as a website', JSON.parse(audit({ type: 'dashboard' })).over, result.over);
 expect('a target can still be overridden on a control-dense page',
-  JSON.parse(audit({ type: 'control-dense', maxMonoShare: 0.2, maxUpperShare: 0.2, maxLowContrast: 1, minPx: 10, minColouredSurfaces: 0, allowPlainPage: true })).over, []);
+  JSON.parse(audit({ type: 'control-dense', maxMonoShare: 0.2, maxUpperShare: 0.2, maxLowContrast: 1, minPx: 10 })).over, []);
 
 // The four systems have their own targets.
 const app = JSON.parse(audit({ type: 'web application' }));
 expect('an application is reported as one', app.type, 'application');
 expect('an application allows six font sizes', app.target.maxSizes, 6);
-expect('an application does not judge outlines', app.info, ['outlinedShare 0.111 (not judged on an application page)']);
+expect('an application does not judge outlines', app.info[0], 'outlinedShare 0.111 (not judged on an application page)');
 const game = JSON.parse(audit({ type: 'game' }));
 expect('a game is reported as one', game.type, 'game');
 expect('a game allows three families and six radii', [game.target.maxFamilies, game.target.maxRadii], [3, 6]);
-expect('a game does not judge capitals, outlines or the number of backgrounds', game.info, [
+expect('a game does not judge capitals, outlines or the number of backgrounds', game.info.slice(0, 3), [
   'upperShare 0.143 (not judged on a game page)',
   'outlinedShare 0.111 (not judged on a game page)',
   'backgrounds 1 (not judged on a game page)',
 ]);
 expect('capitals are not failed in a game', game.over.filter((line) => line.startsWith('upperShare')), []);
-expect('a website allows eight font sizes and wants three coloured surfaces',
-  [result.target.maxSizes, result.target.minColouredSurfaces], [8, 3]);
+expect('a website allows eight font sizes', result.target.maxSizes, 8);
+expect('no system sets a minimum of coloured surfaces',
+  [result, dense, app, game].map((r) => 'minColouredSurfaces' in r.target), [false, false, false, false]);
 
 // A panel of bordered rows, each holding a control: far over the outline target.
+// One control is in a closed drawer and one is below the first screen.
 const rule = { borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: 'rgb(217, 214, 203)' };
 const panel = [];
 for (let i = 0; i < 12; i += 1) {
@@ -202,19 +207,49 @@ panel.push(
   node('select', {}, '', [], {}),
   node('div', {}, '', [], { role: 'tab' }),
   node('div', {}, '', [], { role: 'note' }),
-  node('button', { display: 'none' }, '', [], {})
+  node('button', { display: 'none' }, '', [], {}),
+  node('button', {}, 'Further down', [], {}, { width: 200, height: 20, top: 2000 })
 );
 all.push(...panel);
 const busy = JSON.parse(audit());
 const busyDense = JSON.parse(audit({ type: 'control-dense' }));
-expect('links with a target, buttons, inputs, selects and control roles are counted', busy.measures.controls, 16);
+expect('links with a target, buttons, inputs, selects and control roles are counted, shown or not',
+  busy.measures.controls, 18);
+expect('a control in a closed drawer is not counted as visible', busy.measures.controlsVisible, 17);
+expect('a control below the first screen is visible but not in view', busy.measures.controlsInView, 16);
+expect('text below the first screen is not counted as in view',
+  [busy.measures.textElements, busy.measures.textElementsInView], [8, 7]);
+expect('no count of controls is judged', busy.over.filter((line) => /^controls/.test(line)), []);
+// Closing a drawer lowers what is visible and leaves what the page has.
+panel[0].style.display = 'none';
+panel[1].style.display = 'none';
+const closed = JSON.parse(audit()).measures;
+expect('moving a control into a closed drawer keeps the count of controls',
+  [closed.controls, closed.controlsVisible, closed.controlsInView], [18, 16, 15]);
+panel[0].style.display = 'block';
+panel[1].style.display = 'block';
 expect('a busy panel is over the outline target on a website',
-  busy.over.filter((line) => line.startsWith('outlinedShare')), ['outlinedShare 0.625 > 0.15']);
+  busy.over.filter((line) => line.startsWith('outlinedShare')), ['outlinedShare 0.61 > 0.15']);
 expect('the same panel is not failed for its outlines when control-dense',
   busyDense.over.filter((line) => line.startsWith('outlinedShare')), []);
-expect('its outline share is still reported', busyDense.info, ['outlinedShare 0.625 (not judged on a control-dense page)']);
-expect('its controls are counted the same in both', busyDense.measures.controls, 16);
+expect('its outline share is still reported', busyDense.info[0], 'outlinedShare 0.61 (not judged on a control-dense page)');
+expect('its controls are counted the same in both', busyDense.measures.controls, 18);
 all.splice(all.length - panel.length, panel.length);
+
+// A drawer parked just off the screen is visible but not in view, on either side.
+const drawers = [
+  node('button', {}, 'Right drawer', [], { type: 'button' }, { width: 200, height: 20, left: 1440 }),
+  node('button', {}, 'Left drawer', [], { type: 'button' }, { width: 200, height: 20, left: -200 }),
+];
+const beforeDrawers = JSON.parse(audit()).measures;
+all.push(...drawers);
+const parked = JSON.parse(audit()).measures;
+expect('drawers parked at either edge are visible but not in view',
+  [parked.visibleElements - beforeDrawers.visibleElements, parked.elementsInView - beforeDrawers.elementsInView,
+    parked.controlsVisible - beforeDrawers.controlsVisible, parked.controlsInView - beforeDrawers.controlsInView,
+    parked.textElements - beforeDrawers.textElements, parked.textElementsInView - beforeDrawers.textElementsInView],
+  [2, 0, 2, 0, 2, 0]);
+all.splice(all.length - drawers.length, drawers.length);
 
 // Alpha written with a slash, as a number or a percentage.
 const strong = node('div', { borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: 'rgb(0 0 0 / 50%)' }, '');
@@ -242,26 +277,40 @@ body.style.backgroundColor = 'rgb(245, 244, 239)';
 global.window.innerWidth = 390;
 expect('the floor is 13px on a narrow viewport', JSON.parse(audit()).target.minPx, 13);
 
+// A page wider than the viewport scrolls sideways, which is over target at
+// any size. The floor is checked on the same narrow viewport.
+const narrow = JSON.parse(audit());
+expect('a page wider than a phone viewport is over target',
+  narrow.over.filter((line) => line.startsWith('sidewaysScroll')), ['sidewaysScroll page is 1440px wide in a 390px viewport']);
+global.document.documentElement.scrollWidth = 390;
+expect('a page that fits its viewport is not',
+  JSON.parse(audit()).over.filter((line) => line.startsWith('sidewaysScroll')), []);
+global.document.documentElement.scrollWidth = 1440;
 global.window.innerWidth = 1440;
 
-// Colour. A white, grey-white or pure black page is over target; a tinted or
-// coloured one is not.
-const plain = () => JSON.parse(audit()).over.filter((line) => line.startsWith('plainPage'));
+// The page colour is reported and never failed: white, grey-white and near
+// black can each be a choice. A soft tint, a pastel and a dark slate say nothing.
+const pageNote = () => {
+  const report = JSON.parse(audit());
+  return [report.info.filter((line) => line.startsWith('pageBackground')), report.over.filter((line) => /^(plainPage|pageBackground|colouredSurfaces)/.test(line))];
+};
 body.style.backgroundColor = 'rgb(0, 0, 0)';
-expect('a pure black page is over target', plain(), ['plainPage #000000 is pure black']);
+expect('a black page is noted and not failed', pageNote(), [['pageBackground #000000 is near black'], []]);
+body.style.backgroundColor = 'rgb(17, 18, 23)';
+expect('a near-black page is noted', pageNote(), [['pageBackground #111217 is near black'], []]);
 body.style.backgroundColor = 'rgb(252, 252, 252)';
-expect('a near-white page is over target', plain(), ['plainPage #fcfcfc is white or grey-white']);
-expect('a project that chose a plain page can say so', JSON.parse(audit({ allowPlainPage: true })).over.filter((line) => line.startsWith('plainPage')), []);
-body.style.backgroundColor = 'rgb(28, 29, 26)';
-expect('a dark grey page is not called plain', plain(), []);
+expect('a near-white page is noted and not failed', pageNote(), [['pageBackground #fcfcfc is white or grey-white'], []]);
+body.style.backgroundColor = 'rgb(26, 30, 37)';
+expect('a dark slate page is not noted', pageNote(), [[], []]);
+body.style.backgroundColor = 'rgb(239, 243, 248)';
+expect('a soft tinted page is not noted', pageNote(), [[], []]);
 body.style.backgroundColor = 'rgb(229, 247, 229)';
-expect('a pastel page is not plain', plain(), []);
+expect('a pastel page is not noted', pageNote(), [[], []]);
 const tinted = JSON.parse(audit()).measures;
 expect('a tinted page counts as one coloured surface', [tinted.colouredSurfaces, tinted.colouredSurfaceList], [1, '#e5f7e5:1']);
-expect('one coloured surface is too few for a website',
-  JSON.parse(audit()).over.filter((line) => line.startsWith('colouredSurfaces')), ['colouredSurfaces 1 < 3']);
 
-// Large bands count; small chips and large grey areas do not.
+// Large coloured areas are counted and listed, with no target in either
+// direction; small chips and large grey areas are left out.
 const wide = { width: 1440, height: 400 };
 const bands = [
   node('section', { backgroundColor: 'rgb(205, 241, 216)' }, '', [], {}, wide),
@@ -274,13 +323,36 @@ all.push(...bands);
 const banded = JSON.parse(audit());
 expect('two bands of one colour count once, a gradient counts, a grey band and a chip do not',
   banded.measures.colouredSurfaces, 3);
-expect('three coloured surfaces meet the website target',
+expect('the count of coloured surfaces is never judged',
   banded.over.filter((line) => line.startsWith('colouredSurfaces')), []);
 expect('the gradient is counted as a gradient too', banded.measures.gradients, 1);
+expect('and as one decorated element', banded.measures.decorated, 1);
 all.splice(all.length - bands.length, bands.length);
+
+// Effects: a gradient, a shadow, a border image, a text shadow or a filter each
+// make an element decorated, and an element with several counts once.
+const effects = [
+  node('div', { boxShadow: 'rgba(0, 0, 0, 0.4) 0px 2px 6px 0px' }, ''),
+  node('div', { borderImageSource: 'url(frame.svg)' }, ''),
+  node('div', { textShadow: 'rgb(0, 0, 0) 0px 1px 0px' }, ''),
+  node('div', { backdropFilter: 'blur(8px)' }, ''),
+  node('div', { filter: 'drop-shadow(rgb(0, 0, 0) 0px 0px 4px)' }, ''),
+  node('div', {
+    backgroundImage: 'radial-gradient(rgb(25, 97, 68), rgb(10, 40, 28))',
+    boxShadow: 'rgb(0, 0, 0) 0px 0px 0px 1px inset', filter: 'none', textShadow: 'none',
+  }, ''),
+  node('div', {}, ''),
+];
+all.push(...effects);
+const dressed = JSON.parse(audit());
+expect('each kind of effect is counted, and an element with two counts once', dressed.measures.decorated, 6);
+expect('the share is of every visible element', dressed.measures.decoratedShare, 0.375);
+expect('the share of decorated elements is never judged',
+  dressed.over.filter((line) => line.startsWith('decorated')), []);
+all.splice(all.length - effects.length, effects.length);
 body.style.backgroundImage = 'url(scene.jpg)';
 body.style.backgroundColor = 'rgb(0, 0, 0)';
-expect('a page with art behind it is not a plain page', plain(), []);
+expect('a page with art behind it gets no note about its colour', pageNote(), [[], []]);
 expect('and the art counts as a coloured surface', JSON.parse(audit()).measures.colouredSurfaces, 1);
 body.style.backgroundImage = 'none';
 body.style.backgroundColor = 'rgb(245, 244, 239)';

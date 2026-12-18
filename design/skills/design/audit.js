@@ -4,24 +4,41 @@
   // It reads the computed style of every visible element on the whole page
   // (not only the part in view) and reports what a designed page keeps in
   // hand: font sizes, text below the size floor, monospace and capitalised
-  // text, outlined elements, colours, corner radii, text that fails contrast,
-  // and whether there is any real colour on the page.
+  // text, outlined elements, colours, corner radii, text that fails contrast
+  // and whether the page scrolls sideways.
   //
-  // Run it once per viewport and theme. `over` lists every measure that is
-  // past its target; an empty list is a pass.
+  // Run it once per screen size and theme. `over` lists every measure that is
+  // past its target; an empty list is a pass. `info` lists what is reported
+  // and not judged.
   //
   // Pass the style system as { type: 'website' }, { type: 'application' },
-  // { type: 'game' } or { type: 'control-dense' } (a screen that is operated,
-  // not read: a game table, a live dashboard, an editor). Each has its own
-  // targets. A measure a system does not judge (the share of elements with a
-  // border in an application, capitals in a game) goes in `info` and never in
-  // `over`. With no type, or one that is not known, the page is judged as a
+  // { type: 'game' } or { type: 'control-dense' } (a work tool where many
+  // figures and controls are read together: a live dashboard, a console, an
+  // editor). Each has its own targets. A measure a system does not judge (the
+  // share of elements with a border in an application, capitals in a game)
+  // goes in `info` and never in `over`. With no type, or one that is not known, the page is judged as a
   // website. Any target can be overridden in the same object:
   //   { type: 'website', maxSizes: 6, minPx: 14 }
   //
-  // `controls` counts the visible links, buttons, inputs and elements with a
-  // control role. It has no target in any type. Compare it with the same page
-  // before the change: a fall means a control may have been lost.
+  // `controls` counts the links, buttons, inputs and elements with a control
+  // role in the document, shown or not, so one inside a closed panel, drawer
+  // or menu still counts. Compare it with the same page before the change: a
+  // fall means a control may have been lost. `controlsVisible` counts those
+  // shown now and `controlsInView` those on the first screen. Moving a control
+  // behind a labelled trigger lowers those two and is not a loss. None of the
+  // three has a target in any type, and none is a figure to push up: run the
+  // audit at rest, at the top of the page, with nothing opened, and read
+  // `controlsInView` and `textElementsInView` against what the screen's main
+  // task needs.
+  //
+  // `decoratedShare` is the share of visible elements that carry a gradient,
+  // a shadow, a border image, a text shadow or a filter. It has no target.
+  // Close to nothing on a game is flat; most elements is ornament everywhere.
+  //
+  // The page colour and `colouredSurfaces` (the large areas with visible
+  // colour) have no target either: a white page, a near-black one, no colour
+  // at all and many hues can each be a choice or a mistake. `info` says when
+  // the page is white or grey-white, or near black.
   const { type, ...overrides } = options || {};
   const named = String(type || '').trim().toLowerCase().replace(/[-_ ]+/g, ' ');
   const system =
@@ -33,9 +50,9 @@
   const viewportHeight = window.innerHeight;
   // null means the system does not judge that measure.
   const SYSTEMS = {
-    website: { maxSizes: 8, maxFamilies: 2, maxUpperShare: 0.05, maxOutlinedShare: 0.15, maxTextColors: 12, maxBackgrounds: 14, maxRadii: 4, minColouredSurfaces: 3 },
-    application: { maxSizes: 6, maxFamilies: 2, maxUpperShare: 0.05, maxOutlinedShare: null, maxTextColors: 10, maxBackgrounds: 12, maxRadii: 4, minColouredSurfaces: 2 },
-    game: { maxSizes: 8, maxFamilies: 3, maxUpperShare: null, maxOutlinedShare: null, maxTextColors: 14, maxBackgrounds: null, maxRadii: 6, minColouredSurfaces: 2 },
+    website: { maxSizes: 8, maxFamilies: 2, maxUpperShare: 0.05, maxOutlinedShare: 0.15, maxTextColors: 12, maxBackgrounds: 14, maxRadii: 4 },
+    application: { maxSizes: 6, maxFamilies: 2, maxUpperShare: 0.05, maxOutlinedShare: null, maxTextColors: 10, maxBackgrounds: 12, maxRadii: 4 },
+    game: { maxSizes: 8, maxFamilies: 3, maxUpperShare: null, maxOutlinedShare: null, maxTextColors: 14, maxBackgrounds: null, maxRadii: 6 },
   };
   SYSTEMS['control-dense'] = SYSTEMS.application;
   const target = Object.assign(
@@ -43,9 +60,6 @@
       minPx: viewportWidth < 600 ? 13 : 12, // smallest text allowed
       maxMonoShare: 0.05, // share of text in a monospace face, outside code
       maxLowContrast: 0,
-      // A white or grey-white page, or a pure black one, is over target. A
-      // project that chose one says so with { allowPlainPage: true }.
-      allowPlainPage: false,
     },
     SYSTEMS[system],
     overrides
@@ -165,8 +179,9 @@
   };
 
   const seen = {
-    visible: 0, inView: 0, controls: 0, outlined: 0, gradients: 0, shadows: 0,
-    text: 0, belowFloor: 0, mono: 0, upper: 0, tracked: 0,
+    visible: 0, inView: 0, controls: 0, controlsVisible: 0, controlsInView: 0,
+    outlined: 0, gradients: 0, shadows: 0, decorated: 0,
+    text: 0, textInView: 0, belowFloor: 0, mono: 0, upper: 0, tracked: 0,
     lowContrast: 0, lowContrastOnImage: 0, smallBelow7: 0,
     sizes: {}, families: {}, weights: {}, textColors: {}, backgrounds: {}, radii: {}, coloured: {},
   };
@@ -181,21 +196,28 @@
       count(seen.coloured, toHex(fill));
     }
   };
+  const present = (value) => Boolean(value) && value !== 'none';
   let smallest = Infinity;
 
   for (const element of document.querySelectorAll('body *')) {
     const tag = element.tagName.toUpperCase();
     if (SKIP.has(tag)) continue;
+    // Counted before the visibility checks: a control in a closed panel is
+    // still a control the page has.
+    const control = isControl(element, tag);
+    if (control) seen.controls += 1;
     const box = element.getBoundingClientRect();
     if (box.width < 1 || box.height < 1) continue;
     const style = getComputedStyle(element);
     if (style.visibility === 'hidden' || style.display === 'none' || Number(style.opacity) === 0) continue;
 
     seen.visible += 1;
-    if (!(box.bottom < 0 || box.top > viewportHeight || box.right < 0 || box.left > viewportWidth)) {
-      seen.inView += 1;
+    const inView = !(box.bottom <= 0 || box.top >= viewportHeight || box.right <= 0 || box.left >= viewportWidth);
+    if (inView) seen.inView += 1;
+    if (control) {
+      seen.controlsVisible += 1;
+      if (inView) seen.controlsInView += 1;
     }
-    if (isControl(element, tag)) seen.controls += 1;
 
     const outlined = SIDES.some((side) => {
       const color = parseColor(style['border' + side + 'Color']);
@@ -207,9 +229,16 @@
       );
     });
     if (outlined) seen.outlined += 1;
-    if (/gradient/.test(style.backgroundImage)) seen.gradients += 1;
-    const shadowed = Boolean(style.boxShadow) && style.boxShadow !== 'none';
+    const gradient = /gradient/.test(style.backgroundImage);
+    if (gradient) seen.gradients += 1;
+    const shadowed = present(style.boxShadow);
     if (shadowed) seen.shadows += 1;
+    if (
+      gradient || shadowed || present(style.borderImageSource) || present(style.textShadow) ||
+      present(style.filter) || present(style.backdropFilter)
+    ) {
+      seen.decorated += 1;
+    }
 
     const fill = parseColor(style.backgroundColor);
     const filled = fill !== null && fill.a > 0.5;
@@ -226,6 +255,7 @@
     if (ownText.length === 0) continue;
 
     seen.text += 1;
+    if (inView) seen.textInView += 1;
     const size = parseFloat(style.fontSize);
     smallest = Math.min(smallest, size);
     count(seen.sizes, Math.round(size * 2) / 2 + 'px');
@@ -278,6 +308,7 @@
   const measures = {
     viewport: viewportWidth + 'x' + viewportHeight,
     pageHeight: document.documentElement.scrollHeight,
+    pageWidth: document.documentElement.scrollWidth,
     pageBackground: toHex(page),
     pageLightness: Math.round(lightness(page) * 10) / 10,
     pageChroma,
@@ -286,11 +317,16 @@
     visibleElements: seen.visible,
     elementsInView: seen.inView,
     controls: seen.controls,
+    controlsVisible: seen.controlsVisible,
+    controlsInView: seen.controlsInView,
     outlined: seen.outlined,
     outlinedShare: share(seen.outlined, seen.visible),
     gradients: seen.gradients,
     shadows: seen.shadows,
+    decorated: seen.decorated,
+    decoratedShare: share(seen.decorated, seen.visible),
     textElements: seen.text,
+    textElementsInView: seen.textInView,
     fontSizes: Object.keys(seen.sizes).length,
     sizeList: Object.entries(seen.sizes)
       .sort((a, b) => parseFloat(a[0]) - parseFloat(b[0]))
@@ -336,14 +372,17 @@
   if (measures.belowFloor > 0) {
     over.push('belowFloor ' + measures.belowFloor + ' text elements under ' + target.minPx + 'px');
   }
-  if (target.minColouredSurfaces !== null && measures.colouredSurfaces < target.minColouredSurfaces) {
-    over.push('colouredSurfaces ' + measures.colouredSurfaces + ' < ' + target.minColouredSurfaces);
+  // A page wider than its viewport scrolls sideways: the layout was not made
+  // for this size.
+  if (measures.pageWidth > viewportWidth + 1) {
+    over.push('sidewaysScroll page is ' + measures.pageWidth + 'px wide in a ' + viewportWidth + 'px viewport');
   }
-  if (!target.allowPlainPage && !(bodyStyle.backgroundImage && bodyStyle.backgroundImage !== 'none')) {
+  // Reported, not judged: either can be a choice.
+  if (!(bodyStyle.backgroundImage && bodyStyle.backgroundImage !== 'none')) {
     if (measures.pageLightness > 96 && pageChroma < 0.01) {
-      over.push('plainPage ' + measures.pageBackground + ' is white or grey-white');
-    } else if (measures.pageLightness < 3) {
-      over.push('plainPage ' + measures.pageBackground + ' is pure black');
+      info.push('pageBackground ' + measures.pageBackground + ' is white or grey-white');
+    } else if (measures.pageLightness < 8) {
+      info.push('pageBackground ' + measures.pageBackground + ' is near black');
     }
   }
 
