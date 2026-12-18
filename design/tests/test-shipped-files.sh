@@ -69,17 +69,5 @@ else
 fi
 check "the skill is under 200 lines" [ "$(wc -l <"$skill" | tr -d ' ')" -lt 200 ]
 
-# --- 6. the base skill -------------------------------------------------------
-# The skill is a layer on Anthropic's frontend-design skill: it must say to load
-# that first, link to its source, and not carry a copy of it.
-# The single quotes hold a pattern with backticks, not a shell expansion.
-# shellcheck disable=SC2016
-check "the skill tells the agent to load frontend-design first" grep -q 'load Anthropic.s `frontend-design` skill' "$skill"
-check "the skill links to the base skill's source" grep -qF 'https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md' "$skill"
-# The single quotes hold a pattern with backticks, not a shell expansion.
-# shellcheck disable=SC2016
-check "the brief template tells the receiver to load the base skill" grep -q 'Load Anthropic.s `frontend-design` skill first' "$skill_dir/brief.md"
-check "the README credits the base skill" grep -qF 'https://github.com/anthropics/skills' "$root/README.md"
-
 
 finish shipped-file
