@@ -212,7 +212,7 @@
     if (style.visibility === 'hidden' || style.display === 'none' || Number(style.opacity) === 0) continue;
 
     seen.visible += 1;
-    const inView = !(box.bottom < 0 || box.top > viewportHeight || box.right < 0 || box.left > viewportWidth);
+    const inView = !(box.bottom <= 0 || box.top >= viewportHeight || box.right <= 0 || box.left >= viewportWidth);
     if (inView) seen.inView += 1;
     if (control) {
       seen.controlsVisible += 1;

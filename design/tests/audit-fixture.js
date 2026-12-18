@@ -22,7 +22,7 @@ const BASE_STYLE = {
 
 // node(tag, style, text, children, attributes, box): one fake element. A hidden
 // element has no box; any other is 200 by 20 at the top of the page unless a
-// box is given. A box may carry `top` to put the element further down.
+// box is given. A box may carry `top` or `left` to move the element.
 function node(tag, style, text, children, attributes, box) {
   const element = {
     nodeType: 1,
@@ -39,7 +39,8 @@ function node(tag, style, text, children, attributes, box) {
       const width = hidden ? 0 : (box ? box.width : 200);
       const height = hidden ? 0 : (box ? box.height : 20);
       const top = (box && box.top) || 0;
-      return { width, height, top, bottom: top + height, left: 0, right: width };
+      const left = (box && box.left) || 0;
+      return { width, height, top, bottom: top + height, left, right: left + width };
     },
     closest(selector) {
       const tags = selector.split(',').map((part) => part.trim().toUpperCase());
@@ -234,6 +235,21 @@ expect('the same panel is not failed for its outlines when control-dense',
 expect('its outline share is still reported', busyDense.info[0], 'outlinedShare 0.61 (not judged on a control-dense page)');
 expect('its controls are counted the same in both', busyDense.measures.controls, 18);
 all.splice(all.length - panel.length, panel.length);
+
+// A drawer parked just off the screen is visible but not in view, on either side.
+const drawers = [
+  node('button', {}, 'Right drawer', [], { type: 'button' }, { width: 200, height: 20, left: 1440 }),
+  node('button', {}, 'Left drawer', [], { type: 'button' }, { width: 200, height: 20, left: -200 }),
+];
+const beforeDrawers = JSON.parse(audit()).measures;
+all.push(...drawers);
+const parked = JSON.parse(audit()).measures;
+expect('drawers parked at either edge are visible but not in view',
+  [parked.visibleElements - beforeDrawers.visibleElements, parked.elementsInView - beforeDrawers.elementsInView,
+    parked.controlsVisible - beforeDrawers.controlsVisible, parked.controlsInView - beforeDrawers.controlsInView,
+    parked.textElements - beforeDrawers.textElements, parked.textElementsInView - beforeDrawers.textElementsInView],
+  [2, 0, 2, 0, 2, 0]);
+all.splice(all.length - drawers.length, drawers.length);
 
 // Alpha written with a slash, as a number or a percentage.
 const strong = node('div', { borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: 'rgb(0 0 0 / 50%)' }, '');
