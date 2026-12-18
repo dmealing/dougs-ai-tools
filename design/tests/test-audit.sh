@@ -57,32 +57,36 @@ check "faint secondary text is refused" output_has '^FAIL - dark: muted on page'
 check "white text on a bright accent is refused" output_has '^FAIL - dark: on-accent on accent'
 check "a bright accent on a white page is refused" output_has '^FAIL - light: accent on page'
 
-# Any page colour is allowed now: tinted, saturated, mid-tone or dark.
-sed -e 's/#F9F3DC/#FCFCFC/' -e 's/#0F1D12/#3C3C3C/' "$skill_dir/design-file.md" >"$work/plain-page.md"
+# Any page colour is allowed: tinted, saturated, mid-tone or dark.
+sed -e 's/#F6F2EA/#FCFCFC/' -e 's/#211E17/#3C3C3C/' "$skill_dir/design-file.md" >"$work/plain-page.md"
 palette_status "$work/plain-page.md"
-check "a near-white page with bands still passes" [ "$status" -eq 0 ]
+check "a near-white page with a brand field still passes" [ "$status" -eq 0 ]
 palette_status "$skill_dir/design-file.md"
 check "a tinted page is accepted" output_has '^ok   - light: page is not pure white or pure black'
-check "a band is checked with its own text colour" output_has '^ok   - light: on-band-1 on band-1'
-check "an extra accent is checked with its own text colour" output_has '^ok   - dark: on-accent-3 on accent-3'
-check "a palette with bands gets no note about a white page" sh -c "! grep -q '^note' '$work/out'"
+check "the brand field is checked with its own text colour" output_has '^ok   - light: on-band-1 on band-1'
+check "a palette with a brand field gets no note about a white page" sh -c "! grep -q '^note' '$work/out'"
 
-# Bands and extra accents.
+# The brand field and a further colour, each with its own text colour.
 # The single quotes hold a pattern with backticks, not a shell expansion.
 # shellcheck disable=SC2016
-sed -e 's/| `on-band-2` | `#132416`/| `on-band-2` | `#F9F3DC`/' "$skill_dir/design-file.md" >"$work/pale-on-band.md"
-palette_status "$work/pale-on-band.md"
-check "pale text on a pale band is refused" output_has '^FAIL - light: on-band-2 on band-2'
-# The single quotes hold a pattern with backticks, not a shell expansion.
+sed -e 's/| `on-band-1` | `#FBF1ED`/| `on-band-1` | `#4B1F0F`/' "$skill_dir/design-file.md" >"$work/dark-on-band.md"
+palette_status "$work/dark-on-band.md"
+check "dark text on a dark brand field is refused" output_has '^FAIL - light: on-band-1 on band-1'
 # shellcheck disable=SC2016
-grep -v '`on-band-3`' "$skill_dir/design-file.md" >"$work/band-without-text.md"
+grep -v '`on-band-1`' "$skill_dir/design-file.md" >"$work/band-without-text.md"
 palette_status "$work/band-without-text.md"
-check "a band with no text colour is refused" output_has '^FAIL - light: band-3 has no on-band-3 for its text'
+check "a brand field with no text colour is refused" output_has '^FAIL - light: band-1 has no on-band-1 for its text'
 check "and exits 1" [ "$status" -eq 1 ]
+# shellcheck disable=SC2016
+awk '{ print } /^\| `on-band-1` / { print "| `accent-2` | `#2F6F8F` | `#8CC8E6` | Light-level tags |"; print "| `on-accent-2` | `#F4FAFD` | `#06202C` | Text on them |" }' \
+	"$skill_dir/design-file.md" >"$work/second-colour.md"
+palette_status "$work/second-colour.md"
+check "a further colour is checked with its own text colour" output_has '^ok   - dark: on-accent-2 on accent-2'
+check "and the palette still passes" [ "$status" -eq 0 ]
 
-# A white page with no bands passes, with a note that it is not the default.
+# A white page with no brand field passes, with a note.
 palette_status "$here/fixtures/white-palette.md"
-check "a white page with no bands is not a failure" [ "$status" -eq 0 ]
+check "a white page with no brand field is not a failure" [ "$status" -eq 0 ]
 check "but it is noted" output_has '^note - light: page #FAFAFA is white or grey-white'
 
 # One theme: a table with a single colour column.
@@ -93,12 +97,14 @@ check "no second theme is invented" sh -c "! grep -q 'light:' '$work/out'"
 
 # Every palette family the skill ships passes its own check.
 families=$(sed -n 's/^### //p' "$skill_dir/palettes.md")
-check "the skill ships twelve palettes" [ "$(printf '%s\n' "$families" | wc -l | tr -d ' ')" -eq 12 ]
+check "the skill ships ten palettes" [ "$(printf '%s\n' "$families" | wc -l | tr -d ' ')" -eq 10 ]
 printf '%s\n' "$families" >"$work/families"
 while IFS= read -r family; do
 	node "$skill_dir/check-palette.js" "$skill_dir/palettes.md" "$family" >"$work/out" 2>&1
 	check "the $family palette passes" [ "$?" -eq 0 ]
-	check "the $family palette has four bands" output_has ': on-band-4 on band-4'
+	check "the $family palette has a brand field" output_has ': on-band-1 on band-1'
+	# One brand colour: no palette ships a second accent or a second band.
+	check "the $family palette has one brand colour" sh -c "! grep -Eq 'accent-[0-9]|band-[2-9]' '$work/out'"
 done <"$work/families"
 node "$skill_dir/check-palette.js" "$skill_dir/palettes.md" "No such palette" >"$work/out" 2>&1
 check "a heading that is not in the file exits 2" [ "$?" -eq 2 ]

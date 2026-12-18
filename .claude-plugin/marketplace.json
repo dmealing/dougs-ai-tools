@@ -28,7 +28,7 @@
     {
       "name": "design",
       "source": "./design",
-      "description": "Experimental. A layer on Anthropic's frontend-design skill for any web UI work: three style systems chosen by what is being built (website, web application, web game), palette families with exact tokens including pastels, a feature inventory that stops a redesign losing controls, a per-project DESIGN.md, a measured audit and a strict brief template. Recommends Claude Fable for design work."
+      "description": "Experimental. A layer on Anthropic's frontend-design skill for any web UI work: five shared principles (an established look, a light page with one restrained brand colour, one main task per screen with the rest a step away, polish over ornament, a layout per device class), three style systems chosen by what is being built (website, web application, web game), palette families with exact tokens including pastels, a feature inventory that keeps every feature reachable through a redesign, a per-project DESIGN.md, a measured audit and a strict brief template. Recommends Claude Fable for design work."
     }
   ]
 }

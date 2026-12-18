@@ -1,39 +1,66 @@
 # The three style systems
 
-A website, a web application and a web game are three different kinds of object. Each has its own layout grammar, components, density, use of colour, type and motion. Decide which one a surface is before anything else, and build it in that system. Most bad generated UI is one system wearing another's clothes: an application laid out as a scrolling page, a game drawn as a dashboard, a product site that describes software without showing it.
+A website, a web application and a web game are three different kinds of object. Each has its own layout grammar, components and density. Decide which one a surface is before anything else, and build it in that system. Most bad generated UI is one system wearing another's clothes: an application laid out as a scrolling page, a game drawn as a dashboard, a product site that describes software without showing it.
 
-Choose by what the person does on the surface, not by what the company sells. (Splitting by surface is how [Impeccable](https://github.com/pbakaus/impeccable) organises its modes; the three systems and their numbers here are this skill's own.)
+The skill's five principles hold in all three: an established look, a light page with one restrained brand colour, one main task per screen with the rest a step away, polish over ornament, and a layout for each device class. This file says what each means in each system. It does not add to them.
+
+Choose by what the person does on the surface, not by what the company sells. (Splitting by surface is how [Impeccable](https://github.com/pbakaus/impeccable) organises its modes.)
 
 | The person | System | Looks like |
 |---|---|---|
-| reads, is persuaded, decides, then leaves or signs up | **Website** | A composed page: sections with their own colour and rhythm, large type, pictures of the product |
+| reads, is persuaded, decides, then leaves or signs up | **Website** | A composed page: sections with their own rhythm, clear type, pictures of the product |
 | operates it, repeatedly, to get work done | **Web application** | Software: a fixed shell, navigation, toolbars, panels, tables, forms, status |
-| plays, or watches play | **Web game** | A world: a scene or board that fills the screen, with a HUD and panels made of that world's materials |
+| plays, or watches play | **Web game** | The play area first, with a small HUD and the rest in drawers |
 
 One product usually has more than one surface. A game with a marketing site and an admin page uses all three systems, one per surface, over **one** palette and one pair of typefaces.
 
 **Where a surface sits between two systems:**
 
-- **A landing or sign-in page for a product that is an application or a game is a website that shows the product.** Its main picture is the product's real interface, built in HTML as a component (a window with the shell, real labels, real rows, real states), or the game's real scene. Not an abstract illustration, not a paragraph about features. A person should be able to tell what kind of software it is before reading a word.
-- **A page whose only job is to let a returning person in** (a sign-in, a lock screen) belongs to the application: it uses the app's shell, colours and components, and the product is visible behind or beside the form.
-- **A screen that exists to be operated is control-dense** whatever the product is: a game's table, a live dashboard, an editor. It takes the control-dense rules below as well as its system's, and where they differ control-dense wins.
+- **A landing or sign-in page for a product that is an application or a game is a website that shows the product.** Its main picture is the product's real interface, built in HTML as a component (a window with the shell, real labels, real rows, real states), or the game's real scene. A person should be able to tell what kind of software it is before reading a word.
+- **A page whose only job is to let a returning person in** (a sign-in, a lock screen) belongs to the application: it uses the app's colours and components.
+- **A work tool where many figures and controls are read together is control-dense:** a live dashboard, a monitoring or trading console, an editor. It takes the control-dense rules below as well as the application's. A game's play screen is not control-dense, however many controls the game has.
 
-**No system removes a feature.** On a screen that already exists, the feature inventory decides what is on it. The system decides how it is arranged and what it is made of.
+## Device classes
+
+Every system is designed for each class of device it will be used on. Each class gets its own deliberate layout: which panels show, where they sit, and what moves into tabs, sheets or drawers. A phone is not a shrunken desktop, and a 4K screen is not a stretched laptop.
+
+| Class | Render size (CSS px) | Input |
+|---|---|---|
+| Phone portrait | 390 by 844 (360 by 780 as the narrow floor) | touch |
+| Phone landscape | 844 by 390 | touch |
+| Tablet portrait | 820 by 1180 | touch |
+| Tablet landscape | 1180 by 820 | touch, sometimes a keyboard |
+| Laptop | 1440 by 900 (1280 by 720 as the short floor) | mouse and keyboard |
+| Desktop | 1920 by 1080 | mouse and keyboard |
+| Large and full screen | 2560 by 1440 and 3840 by 2160 | mouse; sometimes a TV or wall seen from a distance |
+
+A project's design file may name the classes it supports; with none named, it supports all seven.
+
+- **The main task and its core hold at every size.** What changes is how much else is open beside them. On a phone, the core and its primary action, with everything else in sheets and tabs. On a large screen, panels that are drawers on a laptop can sit open.
+- **Extra space goes to content, not to margins or bigger chrome.** A wide screen shows another panel, an open drawer or more items. A reading column still stops at about 75 characters and sits centred; a dashboard or a game screen fills the screen.
+- **Every feature is reachable on every class.** A feature may move to a tab or a sheet on a phone. It is never dropped, and the inventory says where it lives per class when that differs.
+- **Touch and pointer are designed separately.** On touch (`pointer: coarse`): targets of 44 by 44px, nothing that only hover reveals, the main actions within thumb reach. With a mouse, hover may add detail but never holds the only way to a feature.
+- **Size a component from its own box,** with container queries, so the same component works full-page, in a tile and in a sidebar.
+- **Type scales with floors.** A fluid scale (`clamp()`) between the size floors; at 2560px and wider the whole scale goes up a step so a distant screen stays readable.
+- **Phone landscape is its own layout,** not portrait squashed, and layouts respect notches and home bars (`env(safe-area-inset-*)`).
+- **Sharp at every density:** SVG or high-resolution assets.
+- **Checked, not assumed:** render every supported class before a design is called finished, and run the audit at each. No sideways scroll, no cut-off text, no overlaps.
 
 ## Website
 
 **Use when** the surface is read: marketing and landing pages, product sites, documentation fronts, articles, portfolios, shops.
 
-- **Layout grammar: sections, each composed on its own.** A page is a sequence of sections with different jobs, and they should not share one template. Vary the structure from section to section: a full-bleed band, a two-column split, an offset grid, a wide figure with a caption, a table, a quote set large. If every section is a heading over a row of equal cards, the page is a template whatever colour it is.
-- **The first screen shows the thing.** For software, the interface or the code; for a place, the place; for a publication, the best piece. Build product pictures as live HTML components so they are sharp at every size and use the page's own type and colour. Label a product picture truthfully: it shows what the product does, with realistic content, and nothing the product cannot do.
-- **Colour: banded.** Sections own whole fields of colour from the palette's bands, edge to edge, cut at the boundary. A page should have at least two or three large coloured areas in its length, and the page background itself is tinted. Text sits on a band in that band's `on-` colour. Code and product windows are good places for the darkest or the most saturated field.
-- **Type: a scale with range.** A display size large enough to be a graphic element (48 to 96px on desktop, 34 to 48px on a phone), down to reading text at 17 to 19px. Up to eight sizes. Reading columns stay under 75 characters while the page itself runs wide. Choose faces for the subject and not from habit; the base skill says how.
-- **Components:** a header that stays out of the way (a mark, a few links, one action); section bands; product windows and device frames; code panels with a title bar and a copy button; comparison tables; figures with captions; a large final action on its own band; a footer that is designed, not a link dump.
-- **Density:** generous but not empty. 72 to 128px between sections on desktop and 48 to 72px on a phone; inside a section, things that belong together sit close. A long reference page (many sections of documentation) needs a persistent way to move around it: a sticky section list or a contents panel.
-- **Shape and depth:** one idea, held across the page: soft large radii with gentle shadows, or square corners with thick rules and hard offset shadows, or flat fields with no shadow at all. Not a mix.
-- **Motion:** one orchestrated moment at most, usually in the first screen, and state changes on things a person touches. Nothing fades up on scroll.
-- **Reading surfaces** (articles, documentation bodies, long reference text) keep restraint: a calm tinted page, one text column of 60 to 75 characters at 18 to 20px, colour in the navigation, figures and callouts, no decoration behind text.
-- **Watch for:** a centred headline over three equal cards; a hero that is words and a gradient with no product in it; the same section template repeated down the page; a page that is white from top to bottom with one coloured button; a screenshot shrunk until nothing in it can be read; a product page with less content than the page it replaces.
+- **Layout grammar: sections, each composed for its job.** A page is a sequence of sections that do different things, and they should not all share one template: a split with a product window, a wide figure with a caption, a table, a short run of text. If every section is a heading over a row of equal cards, the page is a template.
+- **The first screen shows the thing.** One message, one picture, one primary action and at most one secondary, under a short header. For software, the picture is the interface or the code; for a place, the place; for a publication, the best piece. Build product pictures as live HTML components so they are sharp at every size. Show what the product does, with realistic content, and nothing it cannot do.
+- **Colour.** The page is the soft neutral; sections are set apart by the step between `page` and `surface`, by a rule or by space. The brand colour is in the primary action, the links and at most one brand field on a screen (often the header, the first screen or the footer). Code and product windows may take the darkest surface.
+- **Type: a scale with range.** A display size that leads (40 to 72px on a desktop, 30 to 44px on a phone), down to reading text at 17 to 19px. Reading columns stay under 75 characters. Choose faces for the subject; the base skill says how.
+- **Components:** a quiet header (a mark, a few links, one action); product windows and device frames; code panels with a title bar and a copy button; comparison tables; figures with captions; a final action; a footer that is designed, not a link dump.
+- **Density:** generous but not empty. Each section carries one idea and at most one action. A long reference page needs a persistent way to move around it: a sticky section list or a contents panel.
+- **Disclosure:** scrolling is free, so a later section is not hidden. Use tabs for parallel versions of one thing, an expander for long reference detail under a summary, and a linked page for a subject of its own.
+- **Shape and depth:** one idea held across the page (for example, small radii with a fine rule, or soft radii with one gentle shadow). Not a mix.
+- **Motion:** state changes on things a person touches, and at most one composed moment on the first screen.
+- **Reading surfaces** (articles, documentation bodies): one text column of 60 to 75 characters at 18 to 20px, colour in the navigation, figures and callouts, nothing decorative behind text.
+- **Watch for:** a centred headline over three equal cards; a first screen that is words and a gradient with no product in it; the same section template down the page; a different colour for every section; a page that is plain white from top to bottom with one coloured button; a screenshot shrunk until nothing in it can be read; a first screen with three messages and four buttons.
 
 ## Web application
 
@@ -57,7 +84,9 @@ An application has **no hero and no sections.** It opens on the work. If a mocku
   ```
 
   Pick the regions the product needs; not every application has all of them. The shell does not scroll: each region scrolls inside itself.
-- **Numbers** (desktop, pointer), taken from the public systems named in the README:
+- **First screen:** the shell, the work area for the screen's main task, and one primary action. A toolbar shows the controls used every day and puts the rest in an overflow menu. A side pane (inspector or detail) opens when something is selected and closes again.
+- **Disclosure:** an inspector for the selected item, tabs inside a pane, an overflow menu at the end of a toolbar, a row menu for row actions, a command field for everything by name, a dialog or sheet for a task with its own steps, a settings screen for what is set once. Each trigger is labelled and stays in one place.
+- **Numbers** (desktop, pointer), taken from the public design systems named in the README:
 
   | Part | Size |
   |---|---|
@@ -72,58 +101,45 @@ An application has **no hero and no sections.** It opens on the work. If a mocku
   | Icons | 16px in controls, 20px in navigation |
   | Padding | 8, 12 and 16px inside panels; 4 to 8px between related controls |
 
-- **Components.** Use the standard ones, because people already know how to operate them: sidebar navigation in groups (two levels at most), a nav rail, tabs, breadcrumbs, a command or search field with its keyboard shortcut shown, a toolbar with groups, filter chips, sortable tables with sticky headers and row selection, master and detail panes, an inspector, forms with labels above their fields, segmented controls, menus, dialogs and sheets, toasts, badges and status pills, a status bar. Every one in every state: hover, focus, pressed, selected, disabled, loading, empty, error.
-- **Density:** compact to comfortable. The work area holds as much as it can keep readable. Empty space is for separating groups, not for air.
-- **Colour: tinted.** The shell and the work area are different surfaces: the sidebar and bars take a tint or a deeper step of the page colour, and the work area is lighter or darker than they are. Saturated colour is spent on what a person must find: the primary action, the selection, status, unread and overdue counts, tags and categories (`accent-2`, `accent-3` and pastel fills are right for tags, avatars and chart series). A grey shell with one blue button is not restraint; it is the default.
-- **Type:** one family is usually right, with fixed-width digits for figures (`font-variant-numeric: tabular-nums`, set on the elements that hold figures and not on the whole page: in some faces it also widens full stops and commas). Six sizes at most. Workhorse interface faces earn their place here; the personality comes from the palette, the density and one signature detail.
+- **Components.** Use the standard ones, because people already know how to operate them: sidebar navigation in groups (two levels at most), tabs, breadcrumbs, a command or search field, a toolbar with groups, filter chips, sortable tables with sticky headers and row selection, master and detail panes, forms with labels above their fields, segmented controls, menus, dialogs and sheets, toasts, badges and status pills, a status bar. Every one in every state.
+- **Density:** compact to comfortable. The work area holds the main task's object (the table, the board, the canvas, the form) at a readable size. Empty space separates groups; it is not a place to park more controls.
+- **Colour.** The shell and the work area are different steps of the neutral: content sits on `surface`, the frame on `page` or on the brand field (a sidebar or a top bar in the brand colour is a common, established choice). The brand colour is otherwise spent on what a person must find: the primary action, the selection, links. Status colours mark status, and a category colour stays the same everywhere it appears.
+- **Type:** one family is usually right, with fixed-width digits for figures (`font-variant-numeric: tabular-nums` on the elements that hold figures). Six sizes at most.
 - **Shape and depth:** small radii (4 to 8px on controls, 8 to 12px on panels). Group by a surface step or by a 1px rule, one method per level. Shadows only under what floats.
-- **Motion:** 100 to 200ms, on state changes only. No page-load choreography: an application loads into the task.
-- **Phone:** the shell becomes a bottom bar or a menu sheet, panes become a stack with a back control, tables become lists that keep their key columns. The same features, rearranged.
-- **Flavours inside the system.** *Dashboard and admin:* lead with what needs a decision, then the table. *Consumer app:* roomier, larger targets, one main action per screen, more of the palette. *Commerce and booking:* the item and the price lead, and costs never appear late. *Ambient display:* a few very large figures readable across a room, dark, slow.
-- **Watch for:** a marketing page layout with app content poured in; cards with large padding where a table belongs; a sidebar and a work area in the same flat colour; a toolbar missing because it looked cleaner; every panel floating as a separate rounded card with a gap around it; a dense screen made calm by hiding what people use.
+- **Motion:** 100 to 200ms, on state changes only.
+- **Flavours inside the system.** *Dashboard and admin:* lead with what needs a decision, then the table. *Consumer app:* roomier, larger targets, one main action per screen. *Commerce and booking:* the item and the price lead, and costs never appear late. *Ambient display:* a few very large figures readable across a room.
+- **Watch for:** a marketing page layout with app content poured in; cards with large padding where a table belongs; a near-black shell with glowing accents; a coloured header on every panel; every pane and panel open at once; a toolbar of fifteen equal buttons; a toolbar missing because it looked cleaner; a feature with no labelled way to reach it.
 
 ### Control-dense
 
-**Use when** the screen is operated, not read: a game table, a live dashboard, a monitoring or trading console, an editor, a pro or creative tool. Many controls, figures and actions are needed in the same moment, by people who use the screen often and learn where things are.
+**Use when** a work tool is operated, not read, and several figures and controls are needed in the same moment: a live dashboard, a monitoring or trading console, an editor, a pro or creative tool. People use it often and learn where things are.
 
-- **The goal is density.** Every control, stat and action is on the screen because somebody uses it there. The design organises them. It does not cut them, merge them or hide them. A screen made calm by moving half its capability into a menu looks cheap to the people who use it.
-- **What does not apply:** any cap on the number of elements or of outlined elements, "say each fact once", "detail one click away", the base skill's advice to keep everything around one bold element quiet, and the roomy density of another system. Run the audit with `{ type: 'control-dense' }`. A figure may appear in two panels when it is needed in both.
-- **What still applies:** the colour tokens, the type scale and the size floor, contrast, focus and target sizes.
-- **Focal point:** still one: what the person acts on now (the hand to play, the alarm, the canvas). It leads by position, size and the accent, while the panels around it stay full.
-- **Layout:** fixed regions, each a named panel with one job, in the same place on every visit so the eye and the hand learn them. Panels are open by default. If the user may collapse a panel, that is the user's choice and the screen remembers it; the design does not start with it closed. Toolbars and status rows run along the edges and the work area takes the centre.
-- **Grouping:** by a surface step, or by a rule: a 1px `line` border around a panel, a divider between rows, a vertical rule between toolbar groups. Use one method for each level (panels, rows, groups in a toolbar) and the same method for that level everywhere.
-- **Density:** rows 28 to 36px with a pointer and 44px on touch. Padding 4, 8, 12. Related controls 4 to 8px apart and groups 12 to 16px apart. A long list scrolls inside its panel; the frame stays put.
-- **Type:** one family with fixed-width digits. 13 to 14px for data and controls, the figures people act on larger, the smallest labels at the floor and never under it. Abbreviations the users already know are fine; give each a tooltip.
-- **Colour:** colour carries information. The accent marks the one thing to act on, status colours mark status, category colours stay the same everywhere. In a game the panels are made of the game's materials (see below); in a work tool they are quiet tinted surfaces.
-- **Quality comes from order, not removal:**
-  - *Hierarchy.* Three levels of emphasis and no more: what to act on, what informs the action, and reference. Set them by size, weight, and `text` against `muted`, not by adding boxes.
-  - *Alignment.* One grid. Panel edges line up, labels share a column, numbers right-align on fixed-width digits, and the controls in a row share a height and a baseline.
-  - *Consistency.* One look for each kind of control, one row height for each kind of list, one padding for each kind of panel, one way to show selected, disabled and changed.
-- **Phone:** the same features rearranged, not fewer. Panels stack or become tabs, with the main panel and its actions always in view. A panel that becomes a tab is "behind a tap" in the inventory and needs the owner's yes like any other row.
-- **Watch for:** a control removed or hidden to make the screen calmer; large padding and large cards that push controls off the first screen; type under the floor to fit more in (scroll the panel instead); a different padding, row height or border in every panel; icon-only controls with no label or tooltip.
+- **Density means organised and reachable, not everything expanded.** The screen holds more than an ordinary application screen because its main task reads more at once. It does not hold everything the tool can do. Keep open the panels the main task reads together, and give every other panel a fixed, labelled place it opens from: a tab inside a panel, a collapsed header with a one-line summary, a drawer.
+- **What does not apply:** a cap on outlined elements (bordered rows are how a dense panel is read). Run the audit with `{ type: 'control-dense' }`.
+- **Focal point:** still one: what the person acts on now (the alarm, the order ticket, the canvas). It leads by position, size and the brand colour, and the panels around it are quieter than it is.
+- **Layout:** fixed regions, each a named panel with one job, in the same place on every visit. The screen remembers what each person opened.
+- **Density:** rows 28 to 36px with a pointer and 44px on touch. Padding 4, 8, 12. A long list scrolls inside its panel; the frame stays put.
+- **Type:** one family with fixed-width digits. 13 to 14px for data and controls, the figures people act on larger, nothing under the floor.
+- **Quality comes from order:** three levels of emphasis and no more (what to act on, what informs the action, reference); one grid, with numbers right-aligned; one look for each kind of control, row and panel. Reference is the first thing to move behind a trigger.
+- **Phone:** the panel the main task acts on, and its actions, are always in view. Every other panel is a tab or a sheet.
+- **Watch for:** every panel expanded at once; a closed panel with no summary; type under the floor to fit more in (close a panel instead); a different padding, row height or border in every panel; icon-only controls with no label or tooltip.
 
 ## Web game
 
-**Use when** people play or watch play: card, board, word and party games, story games, arcade games, and the lobbies, menus and result screens around them. Entertainment products that are watched or collected (a show, a collection, a fan site) take the same bias.
+**Use when** people play or watch play: card, board, word and party games, story games, and the lobbies, menus and result screens around them.
 
-**A game is premium or it is nothing.** People compare it with the games they already play, not with other websites. Flat panels, system type and grey boxes read as a prototype. Here richness is the brief: materials, depth, lighting, texture, ornament and motion, done with craft. The restraint the base skill asks for ("spend your boldness in one place", "cut any decoration") is for reading sites and work tools. In a game, cut only what does not belong to the world.
+**A game's look belongs to the game.** This skill does not supply a game style. The world, the materials, the art and the tone come from the product's own `DESIGN.md` and from the art it already has. Read those first and stay inside them. If there is no design file, write one from what the game already is, and show it to the owner before building. Do not reach for a genre costume: a cartoon or anime style, a children's-toy look, or the dark, gilded splash art of an action game are right only for a game that is one of those.
 
-- **Start from the world.** Before any layout, write five lines: the genre and fantasy; the **materials** the interface is made of (felt and brass, ink and vellum, enamel and chrome, neon tube and smoked glass, carved wood, painted card); where the **light** comes from and what colour it is; the typefaces and what each is for; the motion tone (weighty, snappy, floaty, mechanical). Every panel, button and frame is then made of those materials under that light. (Direction before code, and menus that feel native to the world "not like a SaaS admin panel", follow the `game-ui-frontend` skill in [openai/plugins](https://github.com/openai/plugins).)
-- **Study the best, borrow the craft, copy nothing.** Look at how shipped premium games build the same kind of screen and name what you are taking: the physical box and tactile board of a collectible card game; the lit felt and stacked chips of a good poker client; the layered parallax and foil of a card battler; the ink-and-ornament menus of a hand-painted action game; the kinetic type of a stylish role-playing game; the chunky, glossy, squashy buttons of a mobile strategy game. Take the lighting, the layering, the timing and the layout conventions. Never the art, the logos, the names or the characters.
-- **Layout grammar: the scene.** The play area (table, board, story, stage) is the largest thing and sits in the centre, drawn as a place and not as a card. Around it:
-  - a **HUD** in fixed positions for what must be seen at a glance (turn, score, timers, resources), anchored to edges and corners, covering no more than about a quarter of the screen during play unless the game is control-dense;
-  - **the player's own things** along the bottom, nearest the hand: cards, tiles, the action bar, with the main action on the right;
-  - **opponents and others** along the top and sides, condensed;
-  - **history on the left, what happens next on the right**; logs, chat and sheets in panels made of the world's materials;
-  - menus, lobbies and results as **scenes of their own**: a title screen with art and a lit primary button, a lobby that shows the players as seats or portraits, a results screen that celebrates.
-- **Depth and lighting.** Build every screen in layers: a background scene or deep colour field with a vignette; the play surface with its own texture; pieces and cards with a thickness, an edge highlight and a contact shadow; the HUD above; effects on top. Use one light direction for every highlight and shadow. Things that emit light glow (the active turn, a legal move, magic, a timer running out); things that do not, do not.
-- **Materials in CSS.** A surface is a gradient plus a texture plus an edge: layered `linear-gradient` and `radial-gradient` for form, an inline SVG `feTurbulence` or a tiled image for grain, `inset` box-shadows for bevels and top-edge highlights, `border-image` or corner pieces for frames, `backdrop-filter` for smoked glass over a scene. Buttons have a face, a lip and a pressed state that moves. Flat single-colour rectangles are for placeholders.
-- **Ornament with meaning.** Frames, corner pieces, dividers with a motif, crests, ribbons, suit and rune marks, numerals set as art. Ornament marks rank and state (a gold frame for the active player, a wax seal on a finished chapter) and comes from one drawn family.
-- **Colour: drenched.** The scene is colour from edge to edge. Dark is common but not required: a daylight board game, a candy-bright puzzle and a paper-and-ink mystery are all games. Keep red, amber and green for what they mean in play, and give each player or faction a colour that survives colour-blind viewing (pair it with a shape or a mark).
-- **Type:** a display face with the world's character for titles, numerals and big moments, and a highly legible text face for everything read at length. A narrative game is also a reading product: 18 to 20px, 60 to 70 characters. Names, counts and whose turn it is must read at a glance: 15px or more, fixed-width digits. Capitals and letter-spacing are fine in titles and HUD labels here.
-- **Legibility is not negotiable.** Text sits on a plate (a panel, a ribbon, a scrim), never straight on busy art, and passes contrast. Texture stops at the edge of text. Cards and pieces stay readable at their smallest size.
-- **Motion and juice.** A game answers every input within about 100ms and shows cause and effect: a card lifts on hover and lands with a small squash; a turn passes with a sweep; a win gets a burst. Ease with anticipation and overshoot (`cubic-bezier(0.34, 1.56, 0.64, 1)` for a pop, `cubic-bezier(0.22, 1, 0.36, 1)` for a settle), 150 to 450ms for moves, a 60 to 80ms hold on a heavy hit, particles in bursts of a dozen and gone within a second. Ambient motion (drifting light, a breathing glow on the active seat) is slow and low-contrast. Strong motion is for state change, reward and danger. Under `prefers-reduced-motion`, keep the state change and drop the travel. No flashing between 3 and 50 times a second.
-- **Sound** is the cheapest polish there is; if the game has it, design the mute control into the HUD.
-- **A play screen with many controls is also control-dense.** Keep every control, stat and action (the rules above), and build the panels from the world's materials instead of thinning them out.
-- **Phone:** portrait is a different composition, not a squeezed one: the scene on top, the hand and actions in thumb reach, panels as sheets that slide over the scene.
-- **Watch for:** flat grey panels around a board; a dashboard layout with equal boxes on every edge; system fonts; one drop shadow reused everywhere; glow on everything, so nothing is lit; art behind unprotected text; a lobby that is a web form; ornament from three different families; a calm screen bought by hiding what players use.
+What holds for any game:
+
+- **The play area comes first.** The table, board, story or stage is the largest thing on the screen and sits in the centre. The core is what the player needs this turn: the play area, their own pieces, whose turn it is, and the one primary action.
+- **A small HUD** in fixed positions for what must be seen at a glance: turn, score, timers. The player's own things sit nearest the hand, opponents are condensed.
+- **Everything else is in drawers and sheets, closed at rest:** the log, chat, history, the full score or character sheet, statistics, rules, settings. Each opens from a labelled control, shows a badge or its latest line when something changes, and closes again. Detail on one piece shows on hover, focus or tap. A play screen with many controls is still a play area with drawers, not a dashboard.
+- **Premium means polish and depth, with restrained ornament.** The play area and the pieces get the craft: a real surface, one light direction, an edge and a contact shadow on things that can be picked up, and motion that shows cause and effect. Ornament (frames, crests, glow, particles) goes on a few focal elements, and marks rank or state. Every other panel, drawer, row and button is quiet: the same material with nothing added.
+- **Two equal failures. Flat:** single-colour boxes and system type, which reads as a prototype. **Over-decorated:** a frame on every panel, texture on every surface, glow on many things, which reads as a theme and buries the play. To check, blur the screenshot: the play area and the thing to act on should be what still stands out.
+- **Legibility holds.** Text sits on a plate, never straight on busy art, and passes contrast. Cards and pieces stay readable at their smallest size. Names, counts and whose turn it is read at a glance. A story game is also a reading product: 18 to 20px, 60 to 70 characters.
+- **Motion answers input** within about 100ms and is strongest on state change, reward and danger. Under `prefers-reduced-motion`, keep the state change and drop the travel. No flashing between 3 and 50 times a second.
+- **Colour:** keep red, amber and green for what they mean in play, and give each player or side a colour paired with a shape or a mark.
+- **Menus, lobbies and results** are screens with one main task each, in the game's own materials, not web forms.
+- **Phone:** portrait is its own composition: the play area on top, the hand and actions in thumb reach, everything else as sheets.
+- **Watch for:** a small board ringed by open panels; every statistic on screen at once; flat grey panels around a board; an ornate frame on every panel; glow on everything, so nothing is lit; art behind unprotected text; a look borrowed from a kind of game this one is not.

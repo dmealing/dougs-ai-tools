@@ -7,12 +7,13 @@ Rules for filling it in:
 - **Base skill first.** The first line of the brief tells the receiver to load Anthropic's `frontend-design` skill and follow it, then to apply this brief on top.
 - **Name the system.** Website, web application or web game, for each surface. This one line changes the result more than any other.
 - **Values, not adjectives.** "Premium", "sleek", "modern", "clean" and "professional" resolve to the same generic page every time. Write the colour, the size, the count, the material.
-- **Say where the colour is.** Tinted, banded or drenched, and which large areas carry which colour. A brief that lists a palette without saying where it goes gets a white page with coloured buttons.
-- **One focal point.** If you cannot name it, the design is not ready to brief.
+- **Say where the brand colour goes.** Name the few places: the primary action, links, the selection, and the one large area if there is one. A brief that lists a palette without saying where it goes gets either a white page with one coloured button or colour on everything.
+- **One main task per screen.** Name the task, list the core that is always visible, and say where the rest opens. If you cannot name them, the design is not ready to brief.
 - **Fix what is decided; open only what is not.** If the layout is settled, say so and ask only for the look, or the reverse.
-- **Features are fixed.** For a screen that already exists, paste the whole feature inventory. A model asked to make a screen look better will make it emptier unless it is told what must stay.
+- **Features stay reachable.** For a screen that already exists, paste the whole feature inventory, with the core rows marked. A model told nothing will drop features to make the screen look better. A model told only to keep everything will put all of it on the first screen.
 - **Real content.** Give the content to use. Placeholder text produces placeholder design.
-- **References, for a game or anything that must feel premium.** Name two or three shipped products whose craft to study and say what to take from each (the lighting, the layering, the timing), and that nothing is to be copied.
+- **References.** Name two or three established products of the same kind and say what to take from each (the layout convention, the density, how little is on screen at rest), and that nothing is to be copied.
+- **Say where the ornament goes.** For a game, name the few focal elements that carry it. Otherwise a model asked for "premium" decorates every panel.
 - **If the project has a `DESIGN.md`,** paste its brief block into "Hard constraints" and do not restate it in different words.
 
 ## Template
@@ -32,34 +33,39 @@ where they differ, this brief wins.
 Website: the sections and what the first screen shows of the product.
 Application: the shell regions (rail or sidebar, top bar, toolbar, work area, inspector,
 status) and what each holds. It has no hero.
-Game: the world in five lines (genre and fantasy; materials; where the light comes from;
-typefaces; motion tone), the scene, the HUD zones and the panels.>
+Game: the world as the game's own design file gives it (genre, materials, where the light
+comes from, typefaces, motion tone), the play area, the HUD and the drawers.>
 
 ## Audience and moment
 <Who uses it, on what device, in what situation, for how long. What they need to see or
 do in the first five seconds.>
 
-## One focal point
-<The single thing the eye goes to first on each screen. Then what is second.>
+## Main task
+<For each screen: the main task in one line; the core that is always visible; the single
+thing the eye goes to first. Then each trigger on the first screen and what it opens.>
+The first screen at rest holds the core and the triggers, and nothing else.
 
 ## Feature inventory
 <For a screen that already exists: the table of every control, stat, action and piece of
 information on it, with its kind. For a new screen: "none: new screen", then the list of
 what it must hold.>
-Every row must be in the result, on screen without a tap, unless its row says the owner
-agreed to put it behind one. Do not drop, merge or hide a row to make the screen calmer or
-to meet a target. If you think a row should go, leave it in and say so in the report.
+Every row must be reachable in the result: the core rows always visible, every other row
+one click away, in a panel or drawer, or in a hover or menu, each behind a visible,
+labelled trigger that works by keyboard and touch. Do not lay every row out on the first
+screen, and do not drop or merge one. If you think a row should go, leave it reachable and
+say so in the report.
 
 ## Hard constraints
 - **Colours.** Use only these; invent no others. <The token table or list with both theme
-  values: the thirteen core tokens, and each band and extra accent with its text colour.>
-- **Where colour lives.** <Tinted, banded or drenched. Which areas take which band. The
-  page is not white.>
-- **Action colour.** It means <one thing>: the primary button, the selection, the focus ring.
-- **Density.** <Row heights and paddings. For a control-dense screen say: "Density is the
-  goal. Keep every panel full and open.">
+  values.>
+- **Brand colour.** It means <one thing> and appears in <the few named places>. The page
+  is the soft neutral, not white and not black. No other hue unless it carries <a named
+  meaning>.
+- **Density.** <Row heights and paddings. For a control-dense work screen: which panels
+  are open at rest and where each of the others opens from.>
 - **Depth and materials.** <Surface steps, rules or shadows, and which level uses which.
-  For a game: the materials, the light direction, the ornament family.>
+  For a game: the materials, the light direction, the few focal elements that carry the
+  ornament, and the quiet surface everything else is made of.>
 - **Type.** <The families and what each is for.> Sizes: <list them with their uses>.
   Nothing under 12px on desktop or 13px on a phone. Fixed-width digits for numbers.
 - **Space and shape.** Spacing from <scale>. Radii: <per kind of element>.
@@ -68,38 +74,47 @@ to meet a target. If you think a row should go, leave it in and say so in the re
 - **States.** Hover, focus, pressed, disabled; loading, empty and error for every data area.
 - **Motion.** <What moves and how fast. For a game: what each kind of event does.>
   Honour reduced motion.
-- **Behind a tap.** <Only the rows the owner agreed to, by name, or "nothing".>
+- **Disclosure.** <Each tab, drawer, sheet and menu by name, where its trigger sits and
+  what it holds. Each closed one shows a summary: a count, a latest line or a badge.>
 - **Never.** <The project's own list: specific misuses, not whole techniques.>
 
 ## References
-<For a game or a premium surface: two or three shipped products and what to take from each.
-"Borrow the craft, copy nothing." Otherwise "none".>
+<Two or three established products of the same kind and what to take from each.
+"Borrow the convention, copy nothing." Or "none".>
 
-## Directions to explore
-<Either "none: build the one design described" or two or three directions that differ in
-kind: a different palette family, a different layout idea and different typefaces each.
-All keep every inventory row. Name the current design as the control.>
+## Variations
+<Either "none: build the one design described" or two or three variations. All share the
+product's identity: the same system, palette and typefaces. Each differs in one or two
+named choices: <for example the first-screen layout, the density, where the brand colour
+sits>. All keep the same core and keep every inventory row reachable. Name the current
+design as the control.>
 
 ## Sizes to render
-<For example: desktop 1440x900 and phone 390x844, light and dark. Add any special case:
-a tile, a wall display, a printed page.>
+<The device classes in scope, from: phone portrait 390x844, phone landscape 844x390,
+tablet portrait 820x1180, tablet landscape 1180x820, laptop 1440x900, desktop 1920x1080,
+large 2560x1440 and 3840x2160. Each gets its own layout: say what shows, what moves to a
+tab or sheet, and what opens out, per class. Light and dark.>
 
 ## Data
 <The real content to use, or where to find it. Show nothing the product cannot supply.>
 
 ## Process
 1. Before any code, write a one-page plan: the colour values with their roles and where
-   each large area of colour goes, the type scale, and a text sketch of each screen that
-   places every inventory row. Review it against this brief and revise anything that is
-   what you would produce for any similar product.
-2. Build. Render every size. Look at every screenshot yourself: does it look like a real
-   product of its kind, is there real colour on it, does it look like the last thing you
-   made? Fix what fails.
+   the brand colour goes, the type scale, a text sketch of each screen at rest (the core
+   and the triggers, and nothing else) for each device class, and a list of what each
+   trigger opens that places every inventory row. Review it against this brief and revise
+   anything that is what you would produce for any similar product.
+2. Build. Render every size at rest, and once with each panel or drawer open. Look at
+   every screenshot yourself: would someone take it for an established product of its
+   kind; could a stranger say in three seconds what it is for and what to press; is the
+   brand colour present but in few places; is this the layout for this size or another
+   one stretched; in a game, is the ornament on a few things or on everything? Fix what
+   fails.
 3. Measure each render with the audit, passing the system as its type. Report the numbers.
-4. Return the inventory with a last column saying where each row is now: kept, moved (from
-   where to where) or behind a tap (only if its row allowed it). Give the counts. A
-   direction that does not account for every row is not finished.
-5. Report every constraint you had to bend and why. If directions were asked for, say
+4. Return the inventory with a last column saying where each row is reachable now: always
+   visible, one click, panel or drawer, or hover or menu, with the name of its trigger.
+   Give the counts by level. A design with an unreachable row is not finished.
+5. Report every constraint you had to bend and why. If variations were asked for, say
    which you would ship and why.
 
 ## Out of scope
@@ -109,16 +124,15 @@ a tile, a wall display, a printed page.>
 ## A filled-in constraint block, for the shape of it
 
 ```markdown
-- **Colours.** Use only these. Light: page `#F9F3DC`, surface `#FEFCF7`, raised `#FFFEFC`,
-  line `#D8D1B8`, text `#132416`, muted `#485B4B`, accent `#AE1A69` (text on it `#FFFAFC`,
-  soft `#FFDBE8`), positive `#086337`, notice `#7E4F04`, negative `#A92227`; bands peach
-  `#FFDFCF`, butter `#FBF1AE`, lilac `#E7DCFF`, sky `#C5EFF9`, each with text `#132416`.
-- **Where colour lives.** Banded. Home opens on the peach band at full height; care guides
-  sit on butter, gifts on lilac, delivery on sky. The plant grid sits on the page colour.
-- **Action colour.** Berry means "buy": the add-to-basket and checkout buttons, the
-  selected option and the focus ring.
-- **Type.** One rounded grotesque, weights 400, 600 and 800. Sizes 13, 16, 18, 22, 32, 56
-  and 84px. Descriptions 18px, line height 1.6, 65 characters.
-- **Never.** Green as the action colour or a band, red sale banners, countdown timers,
-  stock photographs, text straight on a photograph, a white page.
+- **Colours.** Use only these. Light: page `#F6F2EA`, surface `#FDFBF7`, raised `#FEFEFC`,
+  line `#DFD8CB`, text `#241F14`, muted `#605A4E`, accent `#9A4729` (text on it `#FFF8F6`,
+  as a link `#913E20`, soft `#FFE3D9`), positive `#086337`, notice `#7E4F04`, negative
+  `#A92227`, brand field `#4B1F0F` with text `#FBF1ED`.
+- **Brand colour.** Terracotta means "buy": the add-to-basket and checkout buttons, links,
+  the selected option and the focus ring, plus the home header strip and the footer as
+  fields. The page is warm paper. No other hue; green is stock status only.
+- **Type.** One humanist sans, weights 400, 600 and 700. Sizes 13, 16, 18, 22, 32 and
+  52px. Descriptions 18px, line height 1.6, 65 characters.
+- **Never.** Green as the brand colour, red sale banners, countdown timers, stock
+  photographs, text straight on a photograph.
 ```

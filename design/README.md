@@ -2,19 +2,36 @@
 
 > **Experimental.** The rules, the targets and the design-file format may change. Tell us what breaks.
 
-A Claude Code skill for any work that changes how a web page, an app screen or a game screen looks. It is a layer on top of Anthropic's [`frontend-design`](https://github.com/anthropics/skills/tree/main/skills/frontend-design) skill: it tells the agent to load that skill first and then adds what that skill leaves open. Three style systems chosen by what is being built, palette families with exact values, a feature inventory that stops a redesign losing controls, a per-project `DESIGN.md`, a brief template, and two scripts that measure the result. It recommends Claude Fable for design work and tells you so before it starts.
+A Claude Code skill for any work that changes how a web page, an app screen or a game screen looks. It is a layer on top of Anthropic's [`frontend-design`](https://github.com/anthropics/skills/tree/main/skills/frontend-design) skill: it tells the agent to load that skill first and then adds what that skill leaves open. Five shared principles, three style systems chosen by what is being built, palette families with exact values, a feature inventory that keeps every feature reachable through a redesign, a per-project `DESIGN.md`, a brief template, and two scripts that measure the result. It recommends Claude Fable for design work and tells you so before it starts.
 
-## Why a layer and not a skill of its own
+## Why a layer, and why so few rules
 
-The first version of this skill was written from scratch. It asked for soft near-white pages, one accent colour on under a tenth of the screen, no gradients and as little decoration as possible, and it applied those rules to every kind of product. The results were measurably tidy and all looked the same: white pages with thin rules, whether the thing was a product site, an operations console or a card game. Applications came out as scrolling documents. Games came out flat.
+Each earlier version of this skill turned the last complaint into a rule, and the next result failed in the opposite direction.
 
-Anthropic's `frontend-design` skill already does the hard part better: it makes the model take a point of view from the subject, plan before building, review the plan against the brief and recognise the looks it falls into by default. So this skill no longer competes with it. It loads it, defers to it, and covers what it does not:
+1. The first asked for near-white pages, one accent and as little decoration as possible. Everything came out tidy, flat and the same.
+2. The second asked for bands of colour, pastel palettes, every feature kept and ornament for games. Results came out rainbow-coloured, jammed with every capability at once, and decorated on every panel.
+
+This version does not add a third set of rules. It was rebuilt from a set of real, shipped designs that the owner marked as liked or disliked, and it keeps what those marks have in common as **five principles**, each stated with the way it fails on both sides:
+
+| Principle | Too little | Too much |
+|---|---|---|
+| It looks like an established product of its kind | Cheap: loose alignment, default styling | Generated or in costume: a near-black dashboard with glowing accents, a cartoon or splash-art style on a product that is not one |
+| A light page, not stark white, and one restrained brand colour | Black and white | A hue per section, pastels everywhere, a black page |
+| One main task per screen, and the rest a step away | Features buried or lost | Every capability shown at once |
+| Polish over ornament | Flat boxes | Effects on every surface |
+| A layout for each device class | One layout shrunk | One layout stretched |
+
+They are defaults with a range. A project's `DESIGN.md` can set any of them differently by saying so, and nothing in the skill is a figure to maximise.
+
+Anthropic's `frontend-design` skill already does the hard part: it makes the model take a point of view from the subject, plan before building, review the plan against the brief and recognise the looks it falls into by default. This skill loads it, defers to it, and covers what it does not:
 
 | Left open by the base skill | What this layer adds |
 |---|---|
-| A website, an application and a game get the same advice | **Three style systems**, each with its own layout grammar, components, density, colour use, type and motion. An application is a shell, not a page. A game is a world, and premium by default |
-| Colour is "4 to 6 named hex values" | **Twelve palettes in three families** (pastel, rich saturated, dark) with exact light and dark values for 25 tokens, including bands for coloured sections, all checked for contrast by script |
-| Nothing about existing screens | **A feature inventory**: every control, stat and action is listed before a redesign and accounted for after it. Dense screens are a kind of their own |
+| A website, an application and a game get the same advice | **Three style systems**, each with its own layout grammar, components and density. An application is a shell, not a page. A game is a play area with a small HUD and drawers, and its look comes from the game's own design file |
+| Colour is "4 to 6 named hex values" | **Ten palettes in three families** (neutral, pastel, dark), each a light page with one brand colour, with exact light and dark values for fifteen tokens, checked for contrast by script |
+| How much one screen should hold | **One main task per screen.** Its core is always visible; everything else is one click away, in a panel or drawer, or in a hover or menu |
+| Nothing about existing screens | **A feature inventory**: every control, stat and action is listed before a redesign and mapped to where it can be reached after it. Only an unreachable feature fails |
+| One screen size | **Seven device classes**, from a phone to a 4K wall, each with its own layout |
 | The plan lives in one conversation | **`DESIGN.md`** in the repository, so the tenth page matches the first |
 | Self-critique by eye | **An audit** that counts, per system, and a palette checker |
 | No word on the model | **A recommendation** (Claude Fable), with the choice left to you |
@@ -25,39 +42,46 @@ When UI work starts, the agent:
 
 1. **Loads Anthropic's `frontend-design` skill** and follows it. If it is not installed the agent reads it from its source and tells you how to install it.
 2. **Checks the model.** If the session is not on Claude Fable it says so once and asks whether to switch or continue. It never switches by itself.
-3. **Names the style system** for each surface: website, web application or web game, and whether the screen is control-dense.
+3. **Names the style system** for each surface: website, web application or web game, and whether a work screen is control-dense.
 4. **Reads `DESIGN.md`** at the repository root if there is one, and uses its values exactly. If there is none and the work is a new design or a restyle, it decides the values and writes the file first.
-5. **Lists every feature of a screen that already exists** before it redesigns it. The new design accounts for every row.
-6. **Chooses colour on purpose:** where the colour lives (tinted, banded or drenched), a palette family, then the tokens, checked by script. A white page with one accent has to be a stated choice.
-7. **Plans, reviews the plan, builds, takes screenshots** at desktop and phone size, and looks at them.
-8. **Measures** with `audit.js` and reports the inventory and the numbers, with each rule it bent.
+5. **Names the main task of each screen** and the core that stays visible, and puts the rest behind labelled triggers.
+6. **Lists every feature of a screen that already exists** before it redesigns it, and maps each row to where it is reachable in the new design.
+7. **Chooses one brand colour** from the subject and a palette family, then the tokens, checked by script.
+8. **Plans, reviews the plan, builds, takes screenshots** at rest and with each panel open, at every device class the product supports, and looks at them.
+9. **Measures** with `audit.js` and reports the inventory and the numbers, with each rule it bent.
+
+When you have to choose between variations, they share the product's identity (the same system, palette and typefaces) and differ in one or two named choices. Earlier versions made each variation use a different palette family, layout and typeface, which produced three unrelated products instead of three options for one.
 
 ### The three style systems
 
-- **Website.** Read, not operated. Sections composed differently from one another, bands of colour, large type, and the product itself shown on the first screen as a live component. A landing page for an application shows the application.
-- **Web application.** Operated. A fixed shell with a sidebar or rail, top bar, toolbar, work area, inspector and status bar, with concrete sizes for each; standard components in every state; compact density; colour spent on what a person must find. No hero.
-- **Web game.** Played. The scene fills the screen and the HUD and panels are made of the world's materials. Depth, lighting, texture, ornament and motion are the brief here, with timings for game feel. Legibility and the accessibility floors still hold.
+- **Website.** Read, not operated. Sections composed for their jobs, a clear type scale, and the product itself shown on the first screen as a live component. A landing page for an application shows the application.
+- **Web application.** Operated. A fixed shell with a sidebar or rail, top bar, toolbar, work area, inspector and status bar, with concrete sizes for each; standard components in every state; compact density. No hero.
+- **Web game.** Played. The play area comes first, with a small HUD and everything else in drawers. The skill supplies no game style: the world, the materials and the art come from the game's own `DESIGN.md`. What it does say is that a premium look means polish and depth with restrained ornament, and that a flat game and an over-decorated one are equal failures.
 
-**Control-dense** screens (a game table, a live dashboard, an editor) keep every control in reach. The rules that ask for less do not apply to them.
+**Control-dense** is for work tools where many figures and controls are read together (a live dashboard, a console, an editor). Density there means organised and reachable: the panels the main task reads together are open, and every other one is a tab or a collapsed header with a summary. A game's play screen is not control-dense.
+
+### Device classes
+
+Phone portrait and landscape, tablet portrait and landscape, laptop, desktop, and large or full screen (up to 3840 by 2160). Each class gets its own layout: which panels show, what moves into tabs and sheets, and what opens out when there is room. Extra space goes to content, not to margins. Every feature is reachable on every class. The sizes to render are in [systems.md](https://github.com/dmealing/dougs-ai-tools/blob/main/design/skills/design/systems.md).
 
 ### The palette families
 
-Four pastel systems, four rich saturated systems and four dark systems. Each is a full token table: the thirteen core tokens, two extra accents and four bands, every fill with its own text colour, in a light and a dark value. They are starting points to re-hue for the subject, not themes to apply unchanged. See [palettes.md](https://github.com/dmealing/dougs-ai-tools/blob/main/design/skills/design/palettes.md).
+Five neutral palettes, three pastel and two dark. Every one has the same structure: a soft light page (or a deep slate one in the dark family, never black), near-white surfaces, and one brand colour used for the primary action, links, the selection and at most one large area. The pastel palettes carry a clear tint of one hue; they are an option, not the default. A further colour is allowed only where it carries meaning, such as a category or a data series. They are starting points to re-hue for the subject. See [palettes.md](https://github.com/dmealing/dougs-ai-tools/blob/main/design/skills/design/palettes.md).
 
 ### The feature inventory
 
-A model asked to make a screen look better tends to make it emptier: fewer panels, fewer buttons, detail moved into menus. On a screen people operate, that removes what they came for.
+A model asked to make a screen look better tends to drop things: a button here, a statistic there. A model told to keep everything tends to lay all of it out at once. The inventory is there to stop the first without causing the second.
 
-So before any redesign of an existing screen, the agent writes a table with four columns: the screen, the element, its kind (control, stat, action or information) and where it goes. Where it goes has three values: kept, moved (still on screen, somewhere else), or behind a tap. Behind a tap needs the owner's explicit yes for that row. Nothing is dropped. The inventory is shown with the work, with its counts, and no rule or target is a reason to lose a row.
+So before any redesign of an existing screen, the agent writes a table with four columns: the screen, the element, its kind (control, stat, action or information) and where it is reachable. That last column has four values: always visible, one click, panel or drawer, hover or menu, each with the name of the trigger. A row fails only when it is unreachable: gone, merged away, with no labelled trigger, more than two steps away, or out of reach of keyboard or touch. Being off the first screen is not a failure. The inventory is shown with the work, with its counts by level, and the owner can move any row up or down.
 
 ### The project design file
 
-`DESIGN.md` at the repository root states one product's design: the system of each surface, personality, the palette table, colour roles, type, layout and density, shape and materials, imagery, motion, a "Never" list and a brief block ready to paste into a prompt. It cannot lower the accessibility floors and it cannot remove a feature. The format and a complete example are in [design-file.md](https://github.com/dmealing/dougs-ai-tools/blob/main/design/skills/design/design-file.md).
+`DESIGN.md` at the repository root states one product's design: the system of each surface, personality, the palette table, colour roles, type, layout and density, shape and materials, imagery, motion, a "Never" list and a brief block ready to paste into a prompt. It also records each main screen's main task and where everything else opens. It outranks the five principles, cannot lower the accessibility floors and cannot make a feature unreachable. The format and a complete example are in [design-file.md](https://github.com/dmealing/dougs-ai-tools/blob/main/design/skills/design/design-file.md).
 
 ### The two scripts
 
-- **`audit.js`** is one function. Run inside a rendered page (a devtools evaluate call, Playwright's `page.evaluate`, or the console) it reads the computed style of every visible element and returns JSON: font sizes, smallest text, monospace and capitals share, outlined elements, colours, radii, text failing contrast, the number of large coloured surfaces, and whether the page is plain white or black. Each is judged against the targets of the system you pass (`{ type: 'website' }`, `'application'`, `'game'` or `'control-dense'`). It also counts the controls on the page, so a redesign with fewer than the page it replaced shows up in the numbers.
-- **`check-palette.js`** checks a palette table before anything is built: `node check-palette.js DESIGN.md`. It computes the contrast of every text and background pairing in each theme, including every band and extra accent with its text colour, and exits non-zero if one fails.
+- **`audit.js`** is one function. Run inside a rendered page (a devtools evaluate call, Playwright's `page.evaluate`, or the console) it reads the computed style of every visible element and returns JSON. It judges, against the targets of the system you pass (`{ type: 'website' }`, `'application'`, `'game'` or `'control-dense'`): font sizes, smallest text, monospace and capitals share, outlined elements, the number of colours and radii, text failing contrast, and whether the page scrolls sideways. It reports without judging, because each can be wrong in both directions: whether the page is white or near black, the large coloured areas, three counts of controls (in the document, visible now, on the first screen), and the share of elements that carry a gradient, shadow or other effect.
+- **`check-palette.js`** checks a palette table before anything is built: `node check-palette.js DESIGN.md`. It computes the contrast of every text and background pairing in each theme and exits non-zero if one fails.
 
 Neither sees whether a page is well composed or looks like its kind. The screenshots are for that.
 
@@ -120,23 +144,25 @@ Requirements: Claude Code. The audit needs some way to run JavaScript in a rende
 This layer was rewritten after reading what others publish for getting good UI from coding agents. Descriptions come from each project's own files, read in December 2026; they change, so follow the link before relying on one. Nothing below is copied into the skill beyond the short phrases quoted and credited in it; each project keeps its own licence.
 
 - **Anthropic, [`frontend-design`](https://github.com/anthropics/skills/tree/main/skills/frontend-design)** (Apache-2.0). The base. Subject-grounded direction, a token plan with wireframes, review of the plan against the brief, the list of looks a model falls into, restraint and self-critique, and its guidance on interface writing. This skill tells the agent to load it and does not restate it. Also referenced: [`canvas-design`, `theme-factory` and `web-artifacts-builder`](https://github.com/anthropics/skills/tree/main/skills).
-- **[Impeccable](https://github.com/pbakaus/impeccable)** (Apache-2.0). Splitting guidance by what the visitor does on a surface, and choosing how much of the surface is colour before choosing hues. The three systems here follow the first idea; "tinted, banded, drenched" follows the second.
-- **[taste-skill](https://github.com/Leonxlnx/taste-skill)** (MIT). Evidence that naming real palettes with real values, including saturated full-colour fields, changes results where adjectives do not, and that a mechanical check at 1440 and 390px catches what prose misses.
+- **[Impeccable](https://github.com/pbakaus/impeccable)** (Apache-2.0). Splitting guidance by what the visitor does on a surface. The three systems here follow that idea.
+- **[taste-skill](https://github.com/Leonxlnx/taste-skill)** (MIT). Evidence that naming real palettes with real values changes results where adjectives do not, and that a mechanical check at 1440 and 390px catches what prose misses.
 - **[interface-design](https://github.com/Dammyjay93/interface-design)**. Density stated in pixels for application screens.
-- **The `game-ui-frontend` skill in [openai/plugins](https://github.com/openai/plugins)**. Direction before code for a game (genre, materials, type, palette, motion tone), a limit on how much of the play screen the HUD covers, and menus that belong to the game's world.
+- **The `game-ui-frontend` skill in [openai/plugins](https://github.com/openai/plugins)**. Direction before code for a game (genre, materials, type, palette, motion tone), a small HUD, and menus that belong to the game's world.
 - **Application shell sizes** are drawn from public design systems: [shadcn/ui](https://github.com/shadcn-ui/ui) sidebar and dashboard blocks, [Primer](https://primer.style) control sizes and pane widths, [Carbon](https://carbondesignsystem.com/components/data-table/style/) table row heights, [Fluent 2](https://fluent2.microsoft.design/typography) type ramp, and Apple's [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/sidebars) on sidebars and toolbars.
-- **Palettes studied:** [Catppuccin](https://github.com/catppuccin/palette), [Rosé Pine](https://rosepinetheme.com/palette/), [Radix Colors](https://www.radix-ui.com/colors), [daisyUI](https://daisyui.com/docs/themes/) and [tweakcn](https://tweakcn.com). The twelve palettes here are this project's own, built in OKLCH and checked by script.
+- **Palettes studied:** [Catppuccin](https://github.com/catppuccin/palette), [Rosé Pine](https://rosepinetheme.com/palette/), [Radix Colors](https://www.radix-ui.com/colors), [Ant Design](https://ant.design/docs/spec/colors) and [Primer](https://primer.style). The ten palettes here are this project's own, built in OKLCH and checked by script.
 - **Showing the product on a product page:** Evil Martians, ["We studied 100 dev tool landing pages"](https://evilmartians.com/chronicles/we-studied-100-devtool-landing-pages-here-is-what-actually-works-in-2025).
-- **Game interface and game feel:** Fagerholt and Lorentzon, ["Beyond the HUD"](https://publications.lib.chalmers.se/records/fulltext/111921.pdf); Jonasson and Purho's talk ["Juice it or lose it"](https://www.youtube.com/watch?v=Fy0aCDmgnxg); the [Game Accessibility Guidelines](https://gameaccessibilityguidelines.com/full-list/); and one practical write-up of [game feel on the web](https://valdemird.com/blog/game-feel-on-the-web/), from which the easing curves and timings come. The timings are a starting point from a single source, not a standard.
+- **Game interface and game feel:** Fagerholt and Lorentzon, ["Beyond the HUD"](https://publications.lib.chalmers.se/records/fulltext/111921.pdf); Jonasson and Purho's talk ["Juice it or lose it"](https://www.youtube.com/watch?v=Fy0aCDmgnxg); the [Game Accessibility Guidelines](https://gameaccessibilityguidelines.com/full-list/).
 - **The [Google Labs `design.md`](https://github.com/google-labs-code/design.md) proposal** (Apache-2.0), for the idea of a per-project design file that an agent reads. This skill's format is plain Markdown with a palette table a script can check; it does not read that format.
 
 ### Where this is weaker
 
 - **It depends on another skill.** Without `frontend-design` installed or reachable, the layer works alone and says so, and the result is weaker.
-- **Measurement is not judgment.** A page can pass every target and still be dull or badly composed. The audit can count coloured surfaces; it cannot tell whether an application looks like software.
-- **Twelve palettes are few.** Used unchanged they will become recognisable. The skill says to re-hue them for the subject and not to reuse the last family without a reason; it cannot enforce that across projects.
-- **The game guidance is craft advice, not an art pipeline.** Materials built from CSS gradients and noise go a long way; they do not replace drawn art.
-- **The inventory is only as complete as the look that made it.** A control inside a state, menu or role the agent never opened is not in the list, and the audit's count of controls misses anything built from a plain element with a click handler. Read the inventory before you approve a direction.
+- **Measurement is not judgment.** A page can pass every target and still be dull or badly composed. The audit can count colours; it cannot tell whether an application looks like software.
+- **The principles come from one owner's taste.** They were drawn from one person's marks on twelve shipped designs. They describe a clean, light, established look well and say little about anything far from it.
+- **Ten palettes are few.** Used unchanged they will become recognisable. The skill says to take the brand colour from the subject and re-hue; it cannot enforce that across projects.
+- **There is no game style here.** The skill says how a game screen is arranged and how much ornament it carries. A game with no design file of its own gets structure and restraint, not a look.
+- **The inventory is only as complete as the look that made it.** A control inside a state, menu or role the agent never opened is not in the list, and the audit's count of controls misses anything built from a plain element with a click handler and anything in a panel that is only built when it opens. Read the inventory before you approve a direction.
+- **What the first screen carries is guidance, not a quota,** and no script enforces it. The audit reports how many controls are on the first screen; a person decides whether that is too many.
 - **The audit needs a browser tool** and `check-palette.js` needs `node`. Without them the skill is rules only.
 - **The targets come from the author's review of real pages and from published guidance, not from a study.**
 
@@ -146,7 +172,7 @@ This layer was rewritten after reading what others publish for getting good UI f
 sh design/tests/run.sh
 ```
 
-The tests cover the installer, run `audit.js` against a hand-built fake page with no browser (as each of the four systems, and for the colour measures), run `check-palette.js` against the example design file, every palette the skill ships, a palette that breaks the rules, a single-theme palette and a plain white one, and check that the skill, its reference files and the manifests agree with each other and that the skill points at its base. The script tests need `node` and are skipped without it.
+The tests cover the installer, run `audit.js` against a hand-built fake page with no browser (as each of the four systems, and for sideways scroll, the page colour notes, the three counts of controls and the share of decorated elements), run `check-palette.js` against the example design file, every palette the skill ships, a palette that breaks the rules, a single-theme palette, one with a further colour and a plain white one, and check that the skill, its reference files and the manifests agree with each other and that the skill points at its base. The script tests need `node` and are skipped without it.
 
 ## Licence
 

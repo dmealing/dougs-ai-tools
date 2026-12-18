@@ -12,7 +12,7 @@ Each tool lives in its own folder with its own README, install steps and tests. 
 | [pickup](pickup/) | A skill that resumes from a handoff without you pasting its path. It finds the handoff for the current checkout and shows which one it chose, why, and what else it could have chosen, before loading it. Requires handoff. | Experimental |
 | [context-nudge](context-nudge/) | A prompt hook that tells you and the model how full the context window is: silent until it is 40 percent full or holds 100K tokens, one notice on entry to each of three bands, and a notice on every prompt once compaction is close, so you can finish, compact or hand off in time. Needs `jq` and a one-line status-line addition. | Available |
 | [challenge](challenge/) | A skill for when you doubt a conclusion: one neutral brief goes to two independent headless Claude runs, then a model that cannot see which wrote which writes a differential of where they converged and split. Every run starts two sessions plus a differential step, so it uses plan quota or metered money. | Experimental |
-| [design](design/) | A skill for any work that changes how a web page, app screen or game screen looks. It is a layer on Anthropic's `frontend-design` skill and adds three style systems chosen by what is being built (website, web application, web game), palette families with exact tokens including pastels, a feature inventory that stops a redesign losing controls, a per-project `DESIGN.md`, a measured audit and a strict brief template. Recommends Claude Fable for design work and leaves the choice with you. | Experimental |
+| [design](design/) | A skill for any work that changes how a web page, app screen or game screen looks. It is a layer on Anthropic's `frontend-design` skill and adds five shared principles (an established look, a light page with one restrained brand colour, one main task per screen with the rest a step away, polish over ornament, a layout per device class), three style systems chosen by what is being built (website, web application, web game), palette families with exact tokens including pastels, a feature inventory that keeps every feature reachable through a redesign, a per-project `DESIGN.md`, a measured audit and a strict brief template. Recommends Claude Fable for design work and leaves the choice with you. | Experimental |
 
 ## Install
 
@@ -33,7 +33,7 @@ Each tool's README also describes an install that does not use the plugin system
 
 These are not the only answers to the same problem, and for some situations they are not the best ones. What follows says what each alternative does, in a line, where it is the better choice, and where these tools differ. The descriptions come from each project's own README or source, read in October 2026; they change, so follow the link before relying on one.
 
-The comparison below is for the handoff, pickup and context-nudge tools. The challenge tool has its own, in [its README](challenge/README.md#how-it-compares): the built-in advisor, PAL MCP (which also ships an unrelated `challenge` tool), codex-plugin-cc and others. The design tool has its own too, in [its README](design/README.md#how-this-compares).
+The comparison below is for the handoff, pickup and context-nudge tools. The challenge tool has its own, in [its README](challenge/README.md#how-it-compares): the built-in advisor, PAL MCP (which also ships an unrelated `challenge` tool), codex-plugin-cc and others. The design tool has its own too, in [its README](design/README.md#credits-and-prior-art).
 
 ### Built into Claude Code
 
