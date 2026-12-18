@@ -1,0 +1,13 @@
+{
+  "name": "design",
+  "displayName": "Design",
+  "version": "0.1.0",
+  "description": "Experimental. Design rules for any web UI work: shared principles, a measured audit, biases by application type, a per-project DESIGN.md that sets palette and type, and a strict brief template. Recommends Claude Fable for design work.",
+  "author": {
+    "name": "dmealing"
+  },
+  "homepage": "https://github.com/dmealing/dougs-ai-tools/tree/main/design",
+  "repository": "https://github.com/dmealing/dougs-ai-tools",
+  "license": "Apache-2.0",
+  "keywords": ["design", "ui", "frontend", "design-system", "accessibility"]
+}
