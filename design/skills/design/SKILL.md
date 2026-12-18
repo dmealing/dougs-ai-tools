@@ -1,19 +1,31 @@
 ---
 name: design
-description: Use for any work that changes how a web page or app screen looks - designing, redesigning, restyling, building or reviewing a UI, choosing colours, type, spacing or layout, adding light or dark mode, or writing a prompt that asks a model to design. Gives shared design rules, a feature inventory that stops a redesign losing controls, a measured audit, biases by application type including control-dense screens, a per-project DESIGN.md format and a strict brief template, and recommends Claude Fable for design work.
+description: Use for any work that changes how a web page, app screen or game screen looks - designing, redesigning, restyling, building or reviewing a UI, making variations or mockups, choosing colours, type or layout, or writing a prompt that asks a model to design. A layer on top of Anthropic's frontend-design skill - load that first. This adds what it leaves open - three style systems chosen by what is being built (website, web application, web game), palette families with exact tokens including pastels, a feature inventory that stops a redesign losing controls, control-dense rules, a per-project DESIGN.md, a measured audit and a brief template - and recommends Claude Fable for design work.
 ---
 
 # Design
 
-A page looks amateur when every screen invents its own sizes, colours and corners. That is what happens when a model styles a page with no written plan: it reaches for the same defaults as every other generated page. This skill replaces invention with three things: a small set of named values written down before any code, rules that hold for every product, and a measurement of the result. When a screen already exists it adds a fourth: a list of everything the screen does, so that nothing is lost in the tidying.
+This skill is a layer. The base is Anthropic's `frontend-design` skill, which already says how to take a point of view: ground the design in the subject, choose type and layout deliberately, plan before building, review the plan against the brief, and recognise the looks a model falls into. This skill does not repeat any of that. It adds what the base leaves open and what experience showed it needs: which **kind of thing** is being built, **real colour**, **every feature kept**, a **written design file** per project, and a **measurement** of the result.
 
-It applies whenever the work changes what a person sees. It does not apply to changes with no visual effect.
+It applies whenever the work changes what a person sees.
 
-## 1. Before you design
+## 1. Load the base skill first
 
-Do these in order.
+Before any design decision, load Anthropic's `frontend-design` skill and follow it.
 
-### 1.1 Use the strongest design model
+- **If a skill named `frontend-design` is installed** (it may appear as `frontend-design:frontend-design`, `example-skills:frontend-design` or similar), invoke it now.
+- **If it is not installed,** read it from its source and follow what it says: <https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md>. Tell the user once that it can be installed with `/plugin install frontend-design@claude-plugins-official`.
+- **If it cannot be loaded or read,** say so and carry on with this layer alone.
+
+Its sibling skills are worth loading when the work calls for them: `canvas-design` for a poster, cover or key art; `theme-factory` for a ready-made theme on slides or documents; `web-artifacts-builder` for a multi-component artifact. All are in <https://github.com/anthropics/skills>.
+
+**Where the two disagree,** the order is: what the user asked for; then the project's `DESIGN.md`; then the feature inventory (section 5), which nothing overrides; then this layer; then the base skill's general advice. Three places where that matters:
+
+- The base skill says to keep everything around one bold element quiet and to cut decoration. That holds for websites people read and for work tools. It does **not** thin out a control-dense screen, and it does **not** flatten a game, where material, depth and ornament are the brief (`${CLAUDE_SKILL_DIR}/systems.md`).
+- The base skill's advice on heroes is for websites. An application has no hero.
+- The base skill's plan names four to six colours. Here those are the ones you choose; the full token table in `${CLAUDE_SKILL_DIR}/palettes.md` follows from them and is checked by script.
+
+## 2. Use the strongest design model
 
 UI design work should run on the strongest design model available. **The recommended model is Claude Fable.**
 
@@ -26,21 +38,33 @@ Design work means deciding how something looks: a palette, type, layout, a compo
 - **Never switch models yourself and never start a Fable session on the user's behalf.** Fable costs more than other models and some plans bill it separately. The choice is the user's.
 - Say in the final report which model made the design decisions.
 
-### 1.2 Read the project's design file
+## 3. Decide what is being built
+
+A website, a web application and a web game are three different kinds of object, and each has its own style system in `${CLAUDE_SKILL_DIR}/systems.md`: its own layout grammar, components, density, use of colour, type and motion. **Name the system for every surface before anything else, and read its section.**
+
+| The person | System | In one line |
+|---|---|---|
+| reads, decides, leaves or signs up | Website | Composed sections that own their colour, large type, the product shown |
+| operates it to get work done | Web application | A fixed shell: navigation, toolbars, panels, tables, forms, status. No hero |
+| plays or watches play | Web game | A world: a scene that fills the screen, HUD and panels made of its materials, juice |
+
+- **A landing or sign-in page for an application or a game shows the product:** its real interface built as a component, or its real scene. A page that only describes software has failed.
+- **A screen that exists to be operated is control-dense** (a game table, a live dashboard, an editor), whatever system it is in. Density is the goal there.
+- **Games and entertainment are premium by default:** rich materials, depth, lighting, texture, ornament and motion, done with craft. Restraint is for reading sites and work tools.
+
+If two mockups of different kinds of product would look alike with their text swapped, the system was not applied.
+
+## 4. Read the project's design file
 
 Look for `DESIGN.md` at the repository root (`git rev-parse --show-toplevel`).
 
-- **If it exists,** read all of it. It decides the palette, accent, fonts, sizes, density, shape, imagery, motion and the project's own ban list. It overrides the application-type biases. Use its values exactly and invent no others.
-- **If it does not exist and the work is a new design or a restyle,** work out the application type from `${CLAUDE_SKILL_DIR}/types.md`, decide the values, and write `DESIGN.md` first in the format in `${CLAUDE_SKILL_DIR}/design-file.md`. Check its palette with `node ${CLAUDE_SKILL_DIR}/check-palette.js DESIGN.md`, fix what fails, and show the file to the user before building.
+- **If it exists,** read all of it. It decides the system for each surface, the palette, the fonts, sizes, density, shape, imagery, motion and the project's own ban list. Use its values exactly and invent no others.
+- **If it does not exist and the work is a new design or a restyle,** decide the values (sections 3 and 6, with the base skill's plan), and write `DESIGN.md` first in the format in `${CLAUDE_SKILL_DIR}/design-file.md`. Check its palette with `node ${CLAUDE_SKILL_DIR}/check-palette.js DESIGN.md`, fix what fails, and show the file to the user before building.
 - **If it does not exist and the work is a small change,** match what the product already does and do not create the file unasked.
 
-The shared rules in section 2 still apply when a design file exists. Where the file is silent, the type bias fills the gap. If the file breaks one of the floors in 2.7, keep the floor and tell the user.
+If the file breaks one of the floors in section 7, keep the floor and tell the user. If it bans depth, texture or colour on a game or entertainment surface, or sets a white page with one accent for no stated reason, say so before building: those are the two commonest causes of flat, samey results.
 
-### 1.3 Measure what is there
-
-For a restyle or a review, run the audit in section 5 on the current pages first. Those numbers are the baseline the result is compared with.
-
-### 1.4 Inventory every feature of an existing screen
+## 5. Inventory every feature of an existing screen
 
 Mandatory before any redesign or restyle of a screen that already exists. A redesign that loses a feature has failed, however good it looks.
 
@@ -60,125 +84,78 @@ Open every screen in scope, in every state, tab, menu and panel, and list everyt
 - Fill the first three columns before designing and the fourth as you design. Check every sketch and every build against the list, row by row.
 - **The inventory is shown with the work:** beside every set of variations and in the final report, with its counts ("47 rows: 41 kept, 6 moved, 0 behind a tap"). A variation that does not account for every row is not shown.
 
-## 2. Rules for every product
+**Features outrank every cap.** Any rule that asks for less (fewer outlined elements, each fact once, detail one click away, quiet around the focal point, any "at most") yields to the inventory. When the two collide, keep the feature, restyle it, and report the measure as over.
 
-### 2.1 Colour and surfaces
+## 6. Colour
 
-- **Thirteen named colours and no others.** Six you choose: `page`, `surface`, `raised`, `text`, `muted`, `accent`. Four that follow from them: `line`, `accent-text`, `on-accent`, `accent-soft`. Three for status: `positive`, `notice`, `negative`. A product may add one signature surface (a game table, a code block) if its design file names it.
-- **Soft backgrounds.** The page is never pure white or pure black. Light page lightness is L* 93 to 98; dark page lightness is L* 10 to 16 (about `#1C1C1C` to `#282828`). Text is never `#000` or `#fff`.
-- **Tint the neutrals.** Greys carry a trace of the product's hue (OKLCH chroma about 0.005 to 0.02). This is most of what makes two products on the same rules look different.
-- **Three surface steps give depth.** `page`, then `surface` for content, then `raised` for what floats or is selected. In a light theme content is whiter than the page, or white with grey inset areas. In a dark theme each step is lighter than the last, about 4 to 6 L* apart. Never white cards on a white page held apart by grey outlines.
-- **One accent, with one meaning.** Decide what the accent says ("the next step", "your turn", "this is on") and use it for that alone: usually one primary button per screen, the selected thing and the focus ring. If the accent is on more than a tenth of the screen it has stopped meaning anything.
+**A white or grey-white page with one accent is not the default.** It is what a model produces when nobody chooses, and every product that gets it looks like every other.
+
+1. **Decide where the colour lives** for this system: *tinted* (applications), *banded* (websites) or *drenched* (games, posters, lock screens).
+2. **Choose a palette family** from `${CLAUDE_SKILL_DIR}/palettes.md`: pastel systems, rich saturated systems or dark systems, twelve palettes with exact light and dark values. Start from the one nearest the subject's world, move its hues, and run the check. Do not reach for the family you used last without a reason from the subject.
+3. **Use the tokens.** The core thirteen (`page`, `surface`, `raised`, `line`, `text`, `muted`, `accent`, `accent-text`, `on-accent`, `accent-soft`, `positive`, `notice`, `negative`), plus as many of `accent-2`, `accent-3` and `band-1` to `band-4` as the design needs, each with its `on-` text colour. Custom properties only; no raw colour in a component.
+
+What holds whatever the palette:
+
+- **The page is tinted, coloured or dark.** Not pure white, not pure black, and text is never `#000` or `#fff`.
+- **Coloured sections, panels and bands are encouraged.** Text on one uses its `on-` colour. Bands are cut at their edges.
+- **One colour is the action colour.** The primary button, the selection and the focus ring share `accent`, however many other colours there are.
 - **Status colours are only for status,** and never the only signal: pair each with a word or an icon.
-- **No raw colour values in components.** Define the thirteen as CSS custom properties and use only those.
+- **Both themes are designed** for websites and applications; neither is the other inverted. Set `color-scheme: light dark`, give each token both values with `light-dark()`, follow the device on first visit, offer a switch, remember it, and set it before first paint. A game may have one theme.
+- **Variations must differ in kind.** When you show two or three directions, give each a different family, a different layout idea and different typefaces. Three tints of one layout are one direction.
 
-### 2.2 Light and dark
-
-- Every token has a light value and a dark value. Design both; neither is the other inverted. In dark, accents are lighter and less saturated, and photographs are left alone.
-- Set `color-scheme: light dark` on the root and give each token both values with `light-dark()`. Follow the device setting on first visit, offer a switch, remember the choice, and set the stored theme before first paint so the page does not flash.
-- **Light is the default for reading and working products.** Dark is the default when the product is used in dim rooms, for long sessions of play or watching, or on an always-on display.
-
-### 2.3 Type
-
-- **Two families at most,** and often one. Choose them for the product, not from habit: a face picked because it is the usual one is how pages come to look alike.
-- **Six sizes at most** on a screen, taken from a written scale. No half-pixel sizes.
-- **Nothing under 12px on desktop or 13px on a phone.** That is a floor, not a target: reading text is 16px or more, long-form reading text 18px or more, and form inputs 16px or more on phones.
-- Reading text has a line height of 1.5 to 1.65 and a column of 45 to 75 characters (`max-width: 65ch`).
-- **Monospace is for code** and values a person copies. Numbers that must line up use the text face with `font-variant-numeric: tabular-nums`.
-- **Sentence case.** No capitalised, letter-spaced labels. No small label above every heading.
-- Two or three weights. Bold is for headings and the one thing that matters in a row; if half the text is bold, none of it is.
-
-### 2.4 Space, borders and shape
-
-- One spacing scale on a 4px base: 4, 8, 12, 16, 24, 32, 48, 64, 96. Related things sit closer than unrelated things; that difference does the grouping.
-- **Separate with space and surface steps first.** An outline is allowed only where it carries meaning: a text input, keyboard focus, the selected item, a divider between table rows. On a control-dense screen a rule or border that groups controls carries meaning too (2.8).
-- Two or three corner radii from one base value, chosen per kind of element, not one radius on everything. An inner corner is the outer radius minus the padding between them.
-- Shadows only under things that float (menus, dialogs, sheets), from one light direction, tinted with the page colour. In dark themes use the `raised` surface instead.
-
-### 2.5 Content and focus
-
-- **One focal point per screen.** Name it before you lay anything out, and make it the largest or strongest thing. Everything else is quieter.
-- **On a screen people read, say each fact once,** and put detail most people do not need one click away. Not on a control-dense screen, and on an existing screen only through the inventory (2.8).
-- Show the real product, real data and real names. No placeholder proof, round-number stat rows, invented testimonials or logos that cannot be checked.
-- Copy is specific. Cut filler: "unlock", "seamless", "supercharge", "effortless", "elevate".
-- One icon set, one stroke weight, and a text label beside any icon that is not universal. No emoji as icons. One illustration or photographic style per product.
-
-### 2.6 States and motion
-
-- Every control has hover, keyboard focus, pressed and disabled states. Every area that shows data has loading, empty and error states. An empty state says what belongs there and offers the action that fills it. An error sits beside its field, in words.
-- Loading: show nothing under 1 second, a spinner for one module for 2 to 10 seconds, a skeleton for a full page, a progress bar beyond 10 seconds.
-- Motion answers something the person did. Durations: 100ms for a toggle or hover, 200 to 300ms for a panel, nothing over 500ms; entering is a little slower than leaving. At most one orchestrated moment per screen. Nothing fades up on scroll.
-- Under `prefers-reduced-motion: reduce`, replace movement with a short fade.
-
-### 2.7 Floors that a design file cannot lower
+## 7. Floors that nothing lowers
 
 - Text contrast 4.5 to 1, or 3 to 1 for text of 24px and larger. Aim for 7 to 1 under 14px. Controls, focus rings and meaningful graphics 3 to 1. Compute these; do not judge them by eye.
+- Nothing under 12px on desktop or 13px on a phone. Form inputs 16px or more on phones.
 - A visible focus indicator on every interactive element: a 2px outline with a 2px offset, shown with `:focus-visible`, never removed.
 - Pointer targets at least 24 by 24px everywhere and 44 by 44px on touch screens.
-- The text sizes in 2.3.
-- The page still works when text is enlarged to 200% and when line and letter spacing are increased.
+- Every control has hover, focus, pressed and disabled states; every data area has loading, empty and error states.
+- Movement respects `prefers-reduced-motion`. The page still works with text enlarged to 200%.
+- Real content: the product's real features, data and names. No invented proof, testimonials, logos or statistics.
 
-### 2.8 Features outrank every cap
+## 8. Process
 
-Some rules ask for less: fewer outlined elements, each fact once, detail one click away, the sparse or roomy density of a type bias, any "at most" on how many things a screen holds. They were tuned on pages people read.
+The base skill's process (plan, review the plan against the brief, build, critique) runs inside this one.
 
-- **None of them applies to a control-dense screen** (a game table, a live dashboard, an editor, a console; see `${CLAUDE_SKILL_DIR}/types.md`). There density is the goal: full panels, compact rows, grouping by surface step or by a rule. Quality comes from hierarchy, alignment, consistency, the type scale and the colour rules, not from removal.
-- **In every type they yield to the feature inventory.** A cap is never a reason to drop, merge or hide a control, stat or action. When the two collide, keep the feature, restyle it, and report the measure as over.
-- **What holds everywhere:** soft backgrounds, both themes from one token set, the type scale and the size floor, contrast, one accent, and the floors in 2.7.
+1. **Load the base skill** (1). **Name the system** for each surface (3) and read it.
+2. **Inventory every existing screen in scope** (5). A new screen has none.
+3. **Write the plan before any code:** the base skill's token plan and wireframes, extended with this layer's choices: the system, where the colour lives, the palette family and token table (checked), the typefaces and sizes, and where each inventory row sits. If the project has a `DESIGN.md`, most of this is already decided.
+4. **Review the plan** as the base skill says, and against three questions of this layer: Is this laid out as the system it is? Is there real colour on the screen? Is every inventory row placed?
+5. **Build** with the tokens as custom properties.
+6. **Render and look.** Take screenshots at 1440 by 900 and 390 by 844, in each theme, and look at every one. Ask of each: would someone take this for a real product of its kind? Is it white? Does it look like the last thing I made?
+7. **Measure** with the audit (9), per viewport and theme.
+8. **Fix** what the screenshots and the numbers show. Check the build against the inventory row by row.
+9. **Report** the inventory with its counts, the numbers before and after, each rule you bent and why, and the model that did the design.
 
-## 3. Defaults to avoid
+When the user has to choose a direction, show two or three that differ in kind (6), built from the same content, beside the current page as the control, with the inventory. People choose by looking, not by reading a description.
 
-Each of these is what a model produces when nothing tells it otherwise, and readers now recognise them. Use one only when the project's design file asks for it by name.
+## 9. The audit
 
-- **Colour:** purple or indigo gradients; a gradient as decoration anywhere; glow, neon, glass panels; a cream page with a serif and a terracotta accent; a near-black page with one acid accent.
-- **Type:** the same default sans on everything; a terminal face for labels; capitalised eyebrow labels; one word of a headline in italic or an accent colour; 01/02/03 section numbers where there is no real sequence.
-- **Layout:** a centred hero with a badge above the headline; three identical feature cards with an icon on top; a row of big-number stats; every block the same size, padding and radius; a card with a coloured stripe on one side; an outline around every block; thin rules everywhere.
-- **Detail:** emoji as icons; an arrow appended to every link; middle dots between meta items; the same soft grey shadow under every card; the same fade-up on every section; a hover animation on every card.
-- **Content:** invented proof; filler headlines; only the happy path designed.
+`${CLAUDE_SKILL_DIR}/audit.js` holds one function. Run it inside the rendered page with whatever browser tool the session has: a devtools evaluate call, Playwright's `page.evaluate`, or the console (wrap it as `(<file contents>)()`). It reads the computed style of every visible element on the whole page and returns JSON with `type`, `measures`, `target`, `over` and `info`. `over` lists each measure past its target; an empty list is a pass.
 
-On a control-dense screen, rules and borders that group controls, compact rows and rows of live figures are not these defaults. Decoration still is.
+Pass the system as `{ type: 'website' }`, `{ type: 'application' }`, `{ type: 'game' }` or `{ type: 'control-dense' }`. Any target can be overridden in the same object, for example `{ type: 'website', maxSizes: 6 }`.
 
-Lists like this go stale. The lasting rule is the one behind them: derive each choice from what the product is, who uses it and when, and write the choice down.
+| Measure | Website | Application | Control-dense | Game |
+|---|---|---|---|---|
+| Distinct font sizes, at most | 8 | 6 | 6 | 8 |
+| Smallest text | 12px (13px under 600px wide) | same | same | same |
+| Font families outside code, at most | 2 | 2 | 2 | 3 |
+| Text in a monospace face outside code | 5% | 5% | 5% | 5% |
+| Text in capitals | 5% | 5% | 5% | not judged |
+| Elements with a border | 15% | not judged | not judged | not judged |
+| Text colours, at most | 12 | 10 | 10 | 14 |
+| Background colours, at most | 14 | 12 | 12 | not judged |
+| Corner radii, at most | 4 | 4 | 4 | 6 |
+| Text failing contrast | 0 | 0 | 0 | 0 |
+| Large coloured or tinted surfaces, at least | 3 | 2 | 2 | 2 |
+| Page is white or grey-white, or pure black | no | no | no | no |
 
-## 4. Process
+"Code" is text inside `pre`, `code`, `kbd` or `samp`, so mark file names and commands up as code. A coloured surface is a background at least a fifth of the viewport wide with visible chroma, or one that is an image or a gradient. The audit also reports page height, gradients, shadows, letter-spaced text and small text under 7 to 1 for you to judge, and counts of visible elements and of `controls` (links, buttons, inputs and elements with a control role). Compare `controls` with the baseline: if it fell, find each missing control in the inventory before going on. Text over an image or gradient is counted apart as `lowContrastOnImage`, because its real contrast cannot be computed: check it by eye. The audit cannot see whether a page is well composed or whether it looks like its system; that is what the screenshots are for.
 
-1. **Inventory every existing screen in scope** (1.4). A new screen has none.
-2. **Write the token plan before any code:** the thirteen colours with both values, the fonts, the six sizes with their uses, the spacing scale, the radii, and the focal point of each screen. If the project has a `DESIGN.md` this is already done.
-3. **Sketch each screen in text** (regions, order, the focal point, where each inventory row sits) and check the sketch against the inventory and sections 2 and 3.
-4. **Build** with the tokens as custom properties.
-5. **Render and look.** Take screenshots at 1440 by 900 and 390 by 844, in both themes, and look at every one. Text overflowing, a clipped header or two things fighting for attention are found by eye.
-6. **Measure** with the audit, per viewport and theme.
-7. **Fix** what the screenshots and the numbers show. Check the build against the inventory row by row, then once more against section 3.
-8. **Report** the inventory with its counts, the numbers before and after, each rule you bent and why, and the model that did the design.
+Before anything is built, `node ${CLAUDE_SKILL_DIR}/check-palette.js <design file>` checks a palette table: the contrast of every text and background pairing in each theme, including every band and extra accent with its `on-` colour. It exits non-zero when one fails. Run it whenever a palette is written or changed.
 
-When the user has to choose a direction, show two or three clearly different directions at low fidelity, built from the same tokens and the same content, beside the current page as the control. Show the inventory with them: every direction keeps every feature, so the choice is about arrangement and look. People choose by looking, not by reading a description.
+A measure may go past its target for a reason. Say so in the report and do not bend the design to the number. No target is a reason to remove a feature.
 
-## 5. The audit
+## 10. Briefing another model or agent
 
-`${CLAUDE_SKILL_DIR}/audit.js` holds one function. Run it inside the rendered page with whatever browser tool the session has: a devtools evaluate call, Playwright's `page.evaluate`, or the console (wrap it as `(<file contents>)()`). It reads the computed style of every visible element on the whole page and returns JSON with `type`, `measures`, `target`, `over` and `info`. `over` lists each measure past its target; an empty list is a pass. Pass an object to change a target, for example `{ maxSizes: 5 }`.
-
-For a control-dense screen pass `{ type: 'control-dense' }`. The share of outlined elements is then reported in `info` and never in `over`; every other target still holds.
-
-| Measure | Target |
-|---|---|
-| Distinct font sizes | 6 or fewer |
-| Smallest text | 12px (13px when the viewport is under 600px wide) |
-| Font families, outside code | 2 or fewer |
-| Text in a monospace face, outside code | 5% or less |
-| Text in capitals | 5% or less |
-| Elements with a border | 10% of visible elements or fewer; information only on a control-dense screen |
-| Text colours | 8 or fewer |
-| Background colours | 8 or fewer |
-| Corner radii | 3 or fewer |
-| Text failing contrast | 0 |
-| Page lightness (L*) | 10 to 16 on a dark page, 93 to 98 on a light page |
-
-It also reports page height, gradients, shadows, letter-spaced text and small text under 7 to 1 for you to judge, and counts of visible elements and of `controls` (links, buttons, inputs and elements with a control role). Those counts have no target in any type. Compare `controls` with the baseline: if it fell, find each missing control in the inventory before going on. Text over an image or gradient is counted apart as `lowContrastOnImage`, because its real contrast cannot be computed: check it by eye. The audit cannot see whether a page is well composed; that is what the screenshots are for.
-
-Before anything is built, `node ${CLAUDE_SKILL_DIR}/check-palette.js <design file>` checks a palette table: the contrast of every text and background pairing in both themes, and the lightness of each page colour. It exits non-zero when one fails. Run it whenever a palette is written or changed.
-
-A measure may go past its target for a reason: a docs page is mostly code, a data table has a divider on every row. Say so in the report and do not bend the design to the number. No target is a reason to remove a feature (2.8).
-
-## 6. Briefing another model or agent
-
-When you write a prompt that asks for a design (a subagent, a design tool, a later session), fill in `${CLAUDE_SKILL_DIR}/brief.md`. Words such as "premium", "sleek", "modern", "clean" and "professional" tell a model nothing and produce the defaults in section 3; a brief states values, one focal point and a ban list. If the project has a `DESIGN.md`, paste its brief block. For an existing screen, paste the feature inventory too: the model that receives the brief cannot keep what it was never told about.
+When you write a prompt that asks for a design (a subagent, a design tool, a later session), fill in `${CLAUDE_SKILL_DIR}/brief.md`. Tell the receiver to load `frontend-design` first, name the system, and give values, not adjectives: "premium", "sleek", "modern" and "clean" tell a model nothing. If the project has a `DESIGN.md`, paste its brief block. For an existing screen, paste the feature inventory too: the model that receives the brief cannot keep what it was never told about.

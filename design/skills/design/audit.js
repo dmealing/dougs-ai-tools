@@ -2,45 +2,52 @@
   // Measures the page this function runs in and returns a JSON string.
   //
   // It reads the computed style of every visible element on the whole page
-  // (not only the part in view) and reports what a designed page keeps small:
-  // font sizes, text below the size floor, monospace and capitalised text,
-  // outlined elements, colours, corner radii and text that fails contrast.
+  // (not only the part in view) and reports what a designed page keeps in
+  // hand: font sizes, text below the size floor, monospace and capitalised
+  // text, outlined elements, colours, corner radii, text that fails contrast,
+  // and whether there is any real colour on the page.
   //
   // Run it once per viewport and theme. `over` lists every measure that is
-  // past its target; an empty list is a pass. Targets can be overridden:
-  //   (options) => ...   called with, for example, { maxSizes: 5, minPx: 14 }
+  // past its target; an empty list is a pass.
   //
-  // Pass { type: 'control-dense' } for a screen that is operated, not read: a
-  // game table, a live dashboard, an editor, a console. Density is the goal
-  // there, so a target that asks for less (the share of elements with a
-  // border) is not judged: its figure goes in `info` and never in `over`.
-  // Every other target still holds: the type scale, the size floor, contrast,
-  // the colour counts and the page lightness.
+  // Pass the style system as { type: 'website' }, { type: 'application' },
+  // { type: 'game' } or { type: 'control-dense' } (a screen that is operated,
+  // not read: a game table, a live dashboard, an editor). Each has its own
+  // targets. A measure a system does not judge (the share of elements with a
+  // border in an application, capitals in a game) goes in `info` and never in
+  // `over`. With no type, or one that is not known, the page is judged as a
+  // website. Any target can be overridden in the same object:
+  //   { type: 'website', maxSizes: 6, minPx: 14 }
   //
   // `controls` counts the visible links, buttons, inputs and elements with a
   // control role. It has no target in any type. Compare it with the same page
   // before the change: a fall means a control may have been lost.
   const { type, ...overrides } = options || {};
-  const controlDense = /^control[-_ ]?dense$/i.test(String(type || '').trim());
+  const named = String(type || '').trim().toLowerCase().replace(/[-_ ]+/g, ' ');
+  const system =
+    named === 'control dense' ? 'control-dense'
+    : /^(web )?(app|application)$/.test(named) ? 'application'
+    : /^(web )?game$/.test(named) ? 'game'
+    : 'website';
   const viewportWidth = window.innerWidth;
   const viewportHeight = window.innerHeight;
+  // null means the system does not judge that measure.
+  const SYSTEMS = {
+    website: { maxSizes: 8, maxFamilies: 2, maxUpperShare: 0.05, maxOutlinedShare: 0.15, maxTextColors: 12, maxBackgrounds: 14, maxRadii: 4, minColouredSurfaces: 3 },
+    application: { maxSizes: 6, maxFamilies: 2, maxUpperShare: 0.05, maxOutlinedShare: null, maxTextColors: 10, maxBackgrounds: 12, maxRadii: 4, minColouredSurfaces: 2 },
+    game: { maxSizes: 8, maxFamilies: 3, maxUpperShare: null, maxOutlinedShare: null, maxTextColors: 14, maxBackgrounds: null, maxRadii: 6, minColouredSurfaces: 2 },
+  };
+  SYSTEMS['control-dense'] = SYSTEMS.application;
   const target = Object.assign(
     {
-      maxSizes: 6, // distinct font sizes
       minPx: viewportWidth < 600 ? 13 : 12, // smallest text allowed
-      maxFamilies: 2, // font families outside code
       maxMonoShare: 0.05, // share of text in a monospace face, outside code
-      maxUpperShare: 0.05, // share of text set in capitals
-      maxOutlinedShare: 0.1, // share of visible elements with a border; not judged when control-dense
-      maxTextColors: 8, // text, muted, accent text, text on accent, 3 status, code
-      maxBackgrounds: 8, // page, surface, raised, accent, soft accent, status tints
-      maxRadii: 3,
       maxLowContrast: 0,
-      minDarkPageLightness: 10, // CIE L*: a dark page darker than this reads as black
-      maxDarkPageLightness: 16, // a dark page lighter than this is mid grey
-      minLightPageLightness: 93, // a light page darker than this is grey
-      maxLightPageLightness: 98, // a light page lighter than this is near pure white
+      // A white or grey-white page, or a pure black one, is over target. A
+      // project that chose one says so with { allowPlainPage: true }.
+      allowPlainPage: false,
     },
+    SYSTEMS[system],
     overrides
   );
 
@@ -102,6 +109,23 @@
     const y = luminance(c);
     return y > 0.008856 ? 116 * Math.cbrt(y) - 16 : 903.3 * y;
   };
+  // OKLCH chroma: how far a colour is from grey. About 0.02 is a visible tint.
+  const chroma = (c) => {
+    const linear = (v) => {
+      v /= 255;
+      return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    };
+    const r = linear(c.r);
+    const g = linear(c.g);
+    const b = linear(c.b);
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    const a2 = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+    const b2 = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+    return Math.sqrt(a2 * a2 + b2 * b2);
+  };
+  const TINT = 0.018;
   // The colour behind an element: the nearest ancestor with a solid background.
   // `onImage` is true when a background image or gradient sits in between, in
   // which case the contrast figure cannot be trusted and is counted apart.
@@ -144,7 +168,18 @@
     visible: 0, inView: 0, controls: 0, outlined: 0, gradients: 0, shadows: 0,
     text: 0, belowFloor: 0, mono: 0, upper: 0, tracked: 0,
     lowContrast: 0, lowContrastOnImage: 0, smallBelow7: 0,
-    sizes: {}, families: {}, weights: {}, textColors: {}, backgrounds: {}, radii: {},
+    sizes: {}, families: {}, weights: {}, textColors: {}, backgrounds: {}, radii: {}, coloured: {},
+  };
+  // A surface large enough to colour the screen: a fifth of the viewport wide
+  // and a control's height or more. It counts when its fill has visible
+  // chroma, or when it is an image or a gradient.
+  const colouredSurface = (style, box, fill, filled) => {
+    if (box.width < viewportWidth * 0.2 || box.height < 40) return;
+    if (style.backgroundImage && style.backgroundImage !== 'none') {
+      count(seen.coloured, 'image:' + style.backgroundImage.slice(0, 80));
+    } else if (filled && chroma(fill) >= TINT) {
+      count(seen.coloured, toHex(fill));
+    }
   };
   let smallest = Infinity;
 
@@ -179,6 +214,7 @@
     const fill = parseColor(style.backgroundColor);
     const filled = fill !== null && fill.a > 0.5;
     if (filled) count(seen.backgrounds, toHex(fill));
+    colouredSurface(style, box, fill, filled);
     const radius = style.borderTopLeftRadius;
     if (radius && radius !== '0px' && (outlined || filled || shadowed)) count(seen.radii, radius);
 
@@ -231,12 +267,22 @@
       .join(' ');
   const share = (n, of) => (of === 0 ? 0 : Math.round((1000 * n) / of) / 1000);
   const page = backdrop(document.body).color;
+  const bodyStyle = getComputedStyle(document.body);
+  const pageChroma = Math.round(chroma(page) * 1000) / 1000;
+  if (bodyStyle.backgroundImage && bodyStyle.backgroundImage !== 'none') {
+    count(seen.coloured, 'image:' + bodyStyle.backgroundImage.slice(0, 80));
+  } else if (pageChroma >= TINT) {
+    count(seen.coloured, toHex(page));
+  }
 
   const measures = {
     viewport: viewportWidth + 'x' + viewportHeight,
     pageHeight: document.documentElement.scrollHeight,
     pageBackground: toHex(page),
     pageLightness: Math.round(lightness(page) * 10) / 10,
+    pageChroma,
+    colouredSurfaces: Object.keys(seen.coloured).length,
+    colouredSurfaceList: ranked(seen.coloured, 10),
     visibleElements: seen.visible,
     elementsInView: seen.inView,
     controls: seen.controls,
@@ -271,20 +317,18 @@
 
   const over = [];
   const info = [];
+  // A target of null is a measure this system does not judge: the figure is
+  // reported and never failed.
+  const article = system === 'application' ? 'an' : 'a';
   const limit = (name, value, max) => {
-    if (value > max) over.push(name + ' ' + value + ' > ' + max);
-  };
-  // A target that asks for less of something. On a control-dense page the
-  // figure is reported and not judged.
-  const reductionLimit = (name, value, max) => {
-    if (controlDense) info.push(name + ' ' + value + ' (not judged on a control-dense page)');
-    else limit(name, value, max);
+    if (max === null) info.push(name + ' ' + value + ' (not judged on ' + article + ' ' + system + ' page)');
+    else if (value > max) over.push(name + ' ' + value + ' > ' + max);
   };
   limit('fontSizes', measures.fontSizes, target.maxSizes);
   limit('families', measures.families, target.maxFamilies);
   limit('monoShare', measures.monoShare, target.maxMonoShare);
   limit('upperShare', measures.upperShare, target.maxUpperShare);
-  reductionLimit('outlinedShare', measures.outlinedShare, target.maxOutlinedShare);
+  limit('outlinedShare', measures.outlinedShare, target.maxOutlinedShare);
   limit('textColors', measures.textColors, target.maxTextColors);
   limit('backgrounds', measures.backgrounds, target.maxBackgrounds);
   limit('radii', measures.radii, target.maxRadii);
@@ -292,15 +336,16 @@
   if (measures.belowFloor > 0) {
     over.push('belowFloor ' + measures.belowFloor + ' text elements under ' + target.minPx + 'px');
   }
-  const darkPage = measures.pageLightness < 50;
-  const lowestPage = darkPage ? target.minDarkPageLightness : target.minLightPageLightness;
-  const highestPage = darkPage ? target.maxDarkPageLightness : target.maxLightPageLightness;
-  if (measures.pageLightness < lowestPage) {
-    over.push('pageLightness ' + measures.pageLightness + ' < ' + lowestPage);
+  if (target.minColouredSurfaces !== null && measures.colouredSurfaces < target.minColouredSurfaces) {
+    over.push('colouredSurfaces ' + measures.colouredSurfaces + ' < ' + target.minColouredSurfaces);
   }
-  if (measures.pageLightness > highestPage) {
-    over.push('pageLightness ' + measures.pageLightness + ' > ' + highestPage);
+  if (!target.allowPlainPage && !(bodyStyle.backgroundImage && bodyStyle.backgroundImage !== 'none')) {
+    if (measures.pageLightness > 96 && pageChroma < 0.01) {
+      over.push('plainPage ' + measures.pageBackground + ' is white or grey-white');
+    } else if (measures.pageLightness < 3) {
+      over.push('plainPage ' + measures.pageBackground + ' is pure black');
+    }
   }
 
-  return JSON.stringify({ type: controlDense ? 'control-dense' : 'general', measures, target, over, info });
+  return JSON.stringify({ type: system, measures, target, over, info });
 }

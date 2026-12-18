@@ -28,7 +28,7 @@
     {
       "name": "design",
       "source": "./design",
-      "description": "Experimental. Design rules for any web UI work: shared principles, a measured audit, biases by application type, a per-project DESIGN.md that sets palette and type, and a strict brief template. Recommends Claude Fable for design work."
+      "description": "Experimental. A layer on Anthropic's frontend-design skill for any web UI work: three style systems chosen by what is being built (website, web application, web game), palette families with exact tokens including pastels, a feature inventory that stops a redesign losing controls, a per-project DESIGN.md, a measured audit and a strict brief template. Recommends Claude Fable for design work."
     }
   ]
 }

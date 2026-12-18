@@ -50,20 +50,58 @@ check "the light theme is checked too" output_has '^ok   - light: text on surfac
 
 palette_status "$here/fixtures/bad-palette.md"
 check "a palette that breaks the rules exits 1" [ "$status" -eq 1 ]
-check "a pure black page is refused" output_has '^FAIL - dark: page lightness'
-check "a pure white page is refused" output_has '^FAIL - light: page lightness'
+check "a pure black page is refused" output_has '^FAIL - dark: page is not pure white or pure black'
+check "a pure white page is refused" output_has '^FAIL - light: page is not pure white or pure black'
 check "pure white text is refused" output_has '^FAIL - dark: text is not pure black or white'
 check "faint secondary text is refused" output_has '^FAIL - dark: muted on page'
 check "white text on a bright accent is refused" output_has '^FAIL - dark: on-accent on accent'
 check "a bright accent on a white page is refused" output_has '^FAIL - light: accent on page'
 
-sed -e 's/#F5F4EF/#FCFCFC/' -e 's/#1C1D1A/#3C3C3C/' "$skill_dir/design-file.md" >"$work/bright-page.md"
-palette_status "$work/bright-page.md"
-check "a dark page above L* 16 is refused" output_has '^FAIL - dark: page lightness L\* 25.3 is between 10 and 16'
-check "a light page above L* 98 is refused" output_has '^FAIL - light: page lightness L\* 99 is between 93 and 98'
+# Any page colour is allowed now: tinted, saturated, mid-tone or dark.
+sed -e 's/#F9F3DC/#FCFCFC/' -e 's/#0F1D12/#3C3C3C/' "$skill_dir/design-file.md" >"$work/plain-page.md"
+palette_status "$work/plain-page.md"
+check "a near-white page with bands still passes" [ "$status" -eq 0 ]
 palette_status "$skill_dir/design-file.md"
-check "a dark page at L* 10.6 is accepted" output_has '^ok   - dark: page lightness L\* 10.6 is between 10 and 16'
-check "a light page at L* 96 is accepted" output_has '^ok   - light: page lightness L\* 96.1 is between 93 and 98'
+check "a tinted page is accepted" output_has '^ok   - light: page is not pure white or pure black'
+check "a band is checked with its own text colour" output_has '^ok   - light: on-band-1 on band-1'
+check "an extra accent is checked with its own text colour" output_has '^ok   - dark: on-accent-3 on accent-3'
+check "a palette with bands gets no note about a white page" sh -c "! grep -q '^note' '$work/out'"
+
+# Bands and extra accents.
+# The single quotes hold a pattern with backticks, not a shell expansion.
+# shellcheck disable=SC2016
+sed -e 's/| `on-band-2` | `#132416`/| `on-band-2` | `#F9F3DC`/' "$skill_dir/design-file.md" >"$work/pale-on-band.md"
+palette_status "$work/pale-on-band.md"
+check "pale text on a pale band is refused" output_has '^FAIL - light: on-band-2 on band-2'
+# The single quotes hold a pattern with backticks, not a shell expansion.
+# shellcheck disable=SC2016
+grep -v '`on-band-3`' "$skill_dir/design-file.md" >"$work/band-without-text.md"
+palette_status "$work/band-without-text.md"
+check "a band with no text colour is refused" output_has '^FAIL - light: band-3 has no on-band-3 for its text'
+check "and exits 1" [ "$status" -eq 1 ]
+
+# A white page with no bands passes, with a note that it is not the default.
+palette_status "$here/fixtures/white-palette.md"
+check "a white page with no bands is not a failure" [ "$status" -eq 0 ]
+check "but it is noted" output_has '^note - light: page #FAFAFA is white or grey-white'
+
+# One theme: a table with a single colour column.
+palette_status "$here/fixtures/one-theme-palette.md"
+check "a single-theme palette is checked" [ "$status" -eq 0 ]
+check "its one theme is named from the page colour" output_has '^ok   - dark: text on page'
+check "no second theme is invented" sh -c "! grep -q 'light:' '$work/out'"
+
+# Every palette family the skill ships passes its own check.
+families=$(sed -n 's/^### //p' "$skill_dir/palettes.md")
+check "the skill ships twelve palettes" [ "$(printf '%s\n' "$families" | wc -l | tr -d ' ')" -eq 12 ]
+printf '%s\n' "$families" >"$work/families"
+while IFS= read -r family; do
+	node "$skill_dir/check-palette.js" "$skill_dir/palettes.md" "$family" >"$work/out" 2>&1
+	check "the $family palette passes" [ "$?" -eq 0 ]
+	check "the $family palette has four bands" output_has ': on-band-4 on band-4'
+done <"$work/families"
+node "$skill_dir/check-palette.js" "$skill_dir/palettes.md" "No such palette" >"$work/out" 2>&1
+check "a heading that is not in the file exits 2" [ "$?" -eq 2 ]
 
 palette_status "$here/fixtures/no-palette.md"
 check "a file with no palette table exits 2" [ "$status" -eq 2 ]

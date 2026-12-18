@@ -17,7 +17,7 @@ repo=$(dirname -- "$root")
 	installer="$root/install.sh"
 	skill_name=design
 	skill_src="$root/skills/design"
-	skill_files='SKILL.md types.md design-file.md brief.md audit.js check-palette.js'
+	skill_files='SKILL.md systems.md palettes.md design-file.md brief.md audit.js check-palette.js'
 }
 
 # shellcheck source=/dev/null
