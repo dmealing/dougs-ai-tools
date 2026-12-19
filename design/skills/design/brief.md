@@ -86,6 +86,9 @@ product's identity: the same system, palette and typefaces. Each differs in one 
 named choices: <for example the first-screen layout, the density, where the brand colour
 sits>. All keep the same core and keep every inventory row reachable. Name the current
 design as the control.>
+When building variations, render each direction as one representative screen first
+(desktop, default state) and show the owner. Expand to the other device classes, states
+and screens only after the owner picks a direction.
 
 ## Sizes to render
 <The device classes in scope, from: phone portrait 390x844, phone landscape 844x390,
@@ -102,7 +105,10 @@ tab or sheet, and what opens out, per class. Light and dark.>
    and the triggers, and nothing else) for each device class, and a list of what each
    trigger opens that places every inventory row. Review it against this brief and revise
    anything that is what you would produce for any similar product.
-2. Build. Render every size at rest, and once with each panel or drawer open. Look at
+2. Build. Render every size at rest, and once with each panel or drawer open. For
+   variations, render one representative screen per direction first (desktop, default
+   state) and show the owner; expand to the other device classes, states and screens only
+   after the owner picks a direction. Look at
    every screenshot yourself: does it look shipped and maintained, and like this product
    rather than any other; could a stranger say in three seconds what it is for and what to press; does
    the colour have a hierarchy; is this the layout for this size or another
