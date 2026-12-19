@@ -1,11 +1,11 @@
 ---
 name: design
-description: Use for any work that changes how a web page, app screen or game screen looks - designing, redesigning, restyling, building or reviewing a UI, making variations or mockups, choosing colours, type or layout, or writing a prompt that asks a model to design. A layer on top of Anthropic's frontend-design skill - load that first. This adds what it leaves open - five shared principles (three quality rules for every product: one main task per screen with the rest a step away, polish over ornament, a layout per device class; and two look defaults for a product with no decided look: established conventions, a light page with one restrained brand colour), three style systems chosen by what is being built (website, web application, web game), palette families with exact tokens including pastels, a feature inventory that keeps every feature reachable through a redesign, a per-project DESIGN.md, a measured audit and a brief template - and recommends Claude Fable for design work.
+description: Use for any work that changes how a web page, app screen or game screen looks - designing, redesigning, restyling, building or reviewing a UI, making variations or mockups, choosing colours, type or layout, or writing a prompt that asks a model to design. A layer on top of Anthropic's frontend-design skill - load that first. This adds what it leaves open - three quality rules (one main task per screen with the rest a step away, polish over ornament, a layout per device class), a quality bar (every screenshot is compared side by side with best-in-class real products of the same kind before it is shown), colour chosen per product with no default and no banned palette, three style systems chosen by what is being built (website, web application, web game), starting palettes with exact tokens, a feature inventory that keeps every feature reachable through a redesign, a per-project DESIGN.md, a measured audit and a brief template - and recommends Claude Fable for design work.
 ---
 
 # Design
 
-This skill is a layer. The base is Anthropic's `frontend-design` skill, which already says how to take a point of view: ground the design in the subject, choose type and layout deliberately, plan before building, review the plan against the brief, and recognise the looks a model falls into. This skill does not repeat any of that. It adds five principles, the three kinds of thing that get built, a check that no feature is lost, a written design file per project, and a measurement of the result.
+This skill is a layer. The base is Anthropic's `frontend-design` skill, which already says how to take a point of view: ground the design in the subject, choose type and layout deliberately, plan before building, review the plan against the brief, and recognise the looks a model falls into. This skill does not repeat any of that. It adds three quality rules, a quality bar, the three kinds of thing that get built, a check that no feature is lost, a written design file per project, and a measurement of the result.
 
 It applies whenever the work changes what a person sees.
 
@@ -19,7 +19,7 @@ Before any design decision, load Anthropic's `frontend-design` skill and follow 
 
 Its sibling skills are worth loading when the work calls for them: `canvas-design` for a poster, cover or key art; `theme-factory` for a ready-made theme on slides or documents; `web-artifacts-builder` for a multi-component artifact. All are in <https://github.com/anthropics/skills>.
 
-**Where sources disagree,** the order is: what the user asked for; then the project's `DESIGN.md`; then the floors (section 8) and the rule that no feature becomes unreachable (section 6); then the principles below; then the base skill's general advice. The base skill's advice on heroes is for websites: an application has no hero.
+**Where sources disagree,** the order is: what the user asked for; then the project's `DESIGN.md`; then the floors (section 8) and the rule that no feature becomes unreachable (section 6); then the quality rules below; then the base skill's general advice. The base skill's advice on heroes is for websites: an application has no hero.
 
 ## 2. Use the strongest design model
 
@@ -34,22 +34,17 @@ Design work means deciding how something looks: a palette, type, layout, a compo
 - **Never switch models yourself and never start a Fable session on the user's behalf.** Fable costs more than other models and some plans bill it separately. The choice is the user's.
 - Say in the final report which model made the design decisions.
 
-## 3. The five principles
+## 3. The quality rules and the quality bar
 
-Each has a failure on both sides, and the aim is the middle. They are of two kinds.
-
-**Quality rules, for every product:**
+**Three quality rules, for every product.** Each has a failure on both sides, and the aim is the middle.
 
 1. **One main task per screen, and the rest a step away.** What the main task needs is always visible and dominant. Everything else stays reachable behind a labelled control: one click, a panel, a drawer, a hover (section 6). *Too little on screen:* features buried or lost. *Too much:* every capability shown at once.
 2. **Polish over ornament.** Quality comes from alignment, spacing, a type scale, consistent components and complete states. Depth and decoration go on a few focal elements, and the surfaces around them are quiet. *Too little:* flat boxes that read as a prototype. *Too much:* frames, textures, glows and effects on every surface.
 3. **A layout for each device class.** Phone, tablet, laptop, desktop and large screen each get a layout designed for them, not one layout stretched or shrunk (the classes are in `${CLAUDE_SKILL_DIR}/systems.md`).
 
-**Look defaults, only for a product with no decided look yet:**
+**The look belongs to the product.** No palette, theme or style is the default here, and none is banned. A product's `DESIGN.md`, or the look its owner has decided, wins on palette, theme, typefaces, materials and mood. Where nothing is decided, design it for this product, from its subject. Two products designed from scratch should not come out the same.
 
-4. **Established conventions.** Use the layout conventions and standard components of mature products that do the same job, so it reads as shipped and maintained. *Too little:* it looks cheap: loose alignment, default styling, mixed icon styles. *Too much:* a generic look, or a costume the product did not choose (glowing accents and gradients on everything, a mascot style on a work tool).
-5. **A light page, not stark white, and one restrained brand colour.** A soft tinted neutral page; one brand colour for the primary action, links, the selection and at most one large area; any further colour carries meaning (status, a category, a data series). *Too little:* no colour a person would remember. *Too much:* colour without purpose: a hue per section, pastels on everything, a screen that is mostly brand colour.
-
-**Products are meant to look different from each other.** A product's `DESIGN.md`, or the look its owner has decided, wins on palette, theme (light or dark, a dark room), typefaces, materials and mood; the look defaults then do not apply. Where there is no decided look, the defaults are a starting point: adapt them to the subject, so that two products designed from scratch do not come out the same.
+**The quality bar: it holds its place beside the best of its kind.** Before showing anything, put its screenshot side by side, at the same size, with screenshots of two or three best-in-class real products of the same kind. Fix whatever makes it look worse than them (weaker hierarchy, an emptier or flatter composition, less confident colour or type, rougher detail) and compare again. The references measure quality; they are not a look to copy, and a design someone liked is not a template. Each product gets its own original design. If the session cannot take real screenshots (no browser or no network), compare against references already in the project or given by the user; with none, skip the comparison and say so in the report with the reason. Never list a reference that was not looked at. Say which references were used.
 
 ## 4. Decide what is being built
 
@@ -79,7 +74,7 @@ If the file breaks a floor in section 8, keep the floor and tell the user. Its l
 
 Every screen has **one main task**: what most people come to it to do, most of the time. Write it in one line before laying anything out ("play this hand", "find the job that failed").
 
-- **The core is always visible and dominant.** The core is the little the main task needs in the same moment: the thing acted on, the state that decides the next move, and the one primary action. It takes the centre, the most space and the brand colour.
+- **The core is always visible and dominant.** The core is the little the main task needs in the same moment: the thing acted on, the state that decides the next move, and the one primary action. It takes the centre, the most space and the strongest emphasis.
 - **Everything else sits behind progressive disclosure,** at the nearest level that fits how often it is used:
 
 | Level | What it is | Right for |
@@ -113,16 +108,14 @@ When a rule that asks for less meets a feature, the feature moves down a level o
 
 ## 7. Colour
 
-Principle 5 in practice, for a product with no decided palette. The tokens, ten ready palettes and the numbers behind them are in `${CLAUDE_SKILL_DIR}/palettes.md`.
+Colour is chosen per product, for the best result. A light page or a dark one, white, pastels, saturated colour, one hue or several: each can be right, and each is judged on the screenshot beside the references (section 3). Take the colour from the subject: its existing mark, its materials, its place.
 
-1. **Choose the brand colour** from the subject: its existing mark, its materials, its place. One hue.
-2. **Choose a family:** *neutral* (the usual start), *pastel* (the page carries a clear tint of one hue; an option, never the default) or *dark* (for products used in the dark). Start from the nearest palette, move its hue, and run the check.
-3. **Use the tokens** as custom properties, with no raw colour in a component: `page`, `surface`, `raised`, `line`, `text`, `muted`, `accent`, `accent-text`, `on-accent`, `accent-soft`, `positive`, `notice`, `negative`, and optionally `band-1` with `on-band-1` for one large brand-coloured area.
+**Colour fails only by misuse:** a different hue per section or panel for no reason; colour everywhere with no hierarchy, so nothing leads; a near-colourless page that nobody would remember.
 
-- **The brand colour is the action colour.** The primary button, links, the selection and the focus ring share it.
+- **Every colour has a job** (the action, a surface, a status, a category, a data series) and the same job everywhere it appears.
 - **Status colours are only for status,** and never the only signal: pair each with a word or an icon.
-- **Text is never `#000` or `#fff`,** and the page is neither.
-- **Both themes are designed** for websites and applications, neither the other inverted, and light is the default unless the design file or the product's look says otherwise. Set `color-scheme: light dark`, give each token both values with `light-dark()`, follow the device on first visit, offer a switch and remember it. A game may have one theme.
+- **Use tokens** as custom properties, with no raw colour in a component. The token names, ten starting palettes and the numbers behind them are in `${CLAUDE_SKILL_DIR}/palettes.md`; a starting palette is re-hued and adapted for the subject, not used as it comes.
+- **Both themes are designed** for websites and applications, neither the other inverted; the design file says which is the default. Set `color-scheme: light dark`, give each token both values with `light-dark()`, follow the device on first visit, offer a switch and remember it. A game may have one theme.
 
 ## 8. Floors that nothing lowers
 
@@ -142,12 +135,13 @@ The base skill's process (plan, review the plan against the brief, build, critiq
 1. **Load the base skill** (1). **Name the system** for each surface (4) and read it.
 2. **Name the main task and the core** of each screen, and **inventory every existing screen in scope** (6).
 3. **Write the plan before any code:** the base skill's token plan and wireframes, plus the system, the first screen at rest, what each trigger opens, the palette (checked), the typefaces and sizes, the layout for each device class, and where each inventory row is reachable. If the project has a `DESIGN.md`, most of this is already decided.
-4. **Review the plan** as the base skill says, and against the five principles, checking each for its failure on both sides.
+4. **Review the plan** as the base skill says, and against the quality rules, checking each for its failure on both sides.
 5. **Build** with the tokens as custom properties.
 6. **Render and look.** While working, at laptop and phone size, at rest with nothing opened, and once with each panel or drawer open. Before calling a design finished, at every device class the product supports, in each theme. Ask of each screenshot: does it look shipped and maintained, and like this product rather than any other? Can a stranger say in three seconds what it is for and what to press? Is it the layout for this size, or another one stretched?
-7. **Measure** with the audit (10) at each size and theme, at rest.
-8. **Fix** what the screenshots and the numbers show. Check the build against the inventory row by row.
-9. **Report** each screen's main task, the inventory with its counts by level, the numbers before and after, each rule you bent and why, and the model that did the design.
+7. **Compare with the best** (3): the screenshot beside two or three best-in-class real products of the same kind. This comes before anyone else sees the work. Without screenshots, follow the fallback in section 3.
+8. **Measure** with the audit (10) at each size and theme, at rest.
+9. **Fix** what the comparison, the screenshots and the numbers show. Check the build against the inventory row by row.
+10. **Report** each screen's main task, the references it was compared with (or that the comparison was not done, and why), the inventory with its counts by level, the numbers before and after, each rule you bent and why, and the model that did the design.
 
 **Variations.** When the user has to choose, show two or three, built from the same content and the same core, beside the current page as the control, with the inventory. Variations of one product share its identity: the same system, palette and typefaces, as its `DESIGN.md` gives them. Each differs from the others in one or two deliberate choices that you name (the layout of the first screen, how dense it is, where the brand colour sits). Change the palette or the typefaces across variations only when the palette or the typefaces are what is being chosen.
 

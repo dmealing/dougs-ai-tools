@@ -8,11 +8,11 @@ It is the written form of the plan that Anthropic's `frontend-design` skill asks
 
 ## What it decides and what it cannot
 
-- **Decides:** the style system of each surface (website, web application, web game), the device classes it supports, the main task of each main screen, what is always visible on it and where everything else opens, the palette and what the brand colour means, the fonts and sizes, density, shape, materials, imagery, motion, and the project's own "Never" list.
-- **Outranks the skill's two look defaults** (established conventions, a light page with one restrained brand colour) and sets the palette, theme, type, materials and mood. A product that is dark by default, has a second brand colour, or is drawn in a particular style says so here, with the reason, and the skill follows. A file at the far end of a quality rule is followed and flagged once. For a game, this file is where the look comes from: the skill supplies none.
+- **Decides:** the style system of each surface (website, web application, web game), the device classes it supports, the main task of each main screen, what is always visible on it and where everything else opens, the palette and what each colour means, the fonts and sizes, density, shape, materials, imagery, motion, and the project's own "Never" list.
+- **Sets the look:** the palette, theme, type, materials and mood. The skill has no default look and follows the file. A file at the far end of a quality rule is followed and flagged once.
 - **Cannot lower** the floors in the skill's section 8 (contrast, focus, target size, minimum text size). If a design file breaks one, the floor holds and the user is told.
 - **Cannot make a feature unreachable.** The file decides how a screen looks and where each feature is reached, not what the product does.
-- **Should name a middle, not an extreme.** "Every control stays on screen", "a frame on every panel", "a colour for every section" and "no colour at all" each produce the result they describe. Name the core that is always visible and where the rest opens; name the few elements that carry ornament; name the one brand colour and where it goes.
+- **Should name a middle, not an extreme.** "Every control stays on screen", "a frame on every panel", "a colour for every section" and "no colour at all" each produce the result they describe. Name the core that is always visible and where the rest opens; name the few elements that carry ornament; name each colour's job and where it goes.
 
 ## Format
 
@@ -23,8 +23,8 @@ Plain Markdown with these sections, in this order. Keep it to about a hundred li
 | `# Design: <product>` | One line saying which surfaces the file covers. |
 | `## Surfaces and systems` | Each surface and its style system: website, web application or web game. Name every control-dense work screen: that tells the agent which audit type to pass. Name the device classes supported, if not all. |
 | `## Personality` | Two or three sentences and three words. Say what it is and what it is not. For a game, the world: genre, materials, where the light comes from, and the kind of game it is not. |
-| `## Palette` | The brand colour and where it came from, the family the palette started from, and the token table with a value for each theme. State which theme is the default. |
-| `## Colour roles` | What the brand colour means and the few places it appears. What any further colour means. What status colours mean in this product. |
+| `## Palette` | The colours and where they came from, and the token table with a value for each theme. State which theme is the default. |
+| `## Colour roles` | What each colour means and where it appears. What status colours mean in this product. |
 | `## Type` | The typefaces and what each is for. A table of sizes with the use of each. Line height and column width for reading text. |
 | `## Layout and density` | Per surface: the layout grammar (the sections of a site, the shell regions of an application, the play area and HUD of a game), row heights and the spacing scale. Per main screen: the main task in one line, the core that is always visible, and where everything else opens, by the name of its trigger. What changes per device class. |
 | `## Shape, depth and materials` | Corner radii per kind of element. How depth is made: surface steps, rules, shadows. For a game: the materials, the light direction, the few focal elements that carry ornament, and how a quiet surface is made. |
@@ -43,7 +43,7 @@ The tokens and their rules are in `palettes.md`, beside this file. The table has
 | `page` | `#F6F2EA` | `#211E17` | Page background |
 ```
 
-The thirteen core tokens are required. `band-1` (the brand field) and any further colour such as `accent-2` are optional, and each one used needs its `on-` partner. A product with one theme (some games) has one colour column.
+The thirteen core tokens are required. `band-1` (a colour field) and any further colour such as `accent-2` are optional, and each one used needs its `on-` partner. A product with one theme (some games) has one colour column.
 
 Every pairing that puts text on a background must be computed, not judged by eye. `check-palette.js`, beside this file, does it: `node check-palette.js DESIGN.md`. It checks:
 
@@ -52,9 +52,8 @@ Every pairing that puts text on a background must be computed, not judged by eye
 - `on-accent` on `accent`, and every other `on-` colour on its fill: 4.5 to 1 or better.
 - `positive`, `notice` and `negative` on `page` and `surface`: 4.5 to 1 or better.
 - `accent` against `page` and `surface`: 3 to 1 or better.
-- The page is not pure white or pure black, and the text is not pure black or white.
 
-It prints a note, without failing, when the page is white or grey-white and the palette has no brand field.
+It checks contrast only. Which colours a product uses is the product's choice.
 
 In a light theme a bright brand colour often cannot pass as a button fill; use a darker shade of the same hue there. The colour keeps its meaning across themes, not its exact value.
 
