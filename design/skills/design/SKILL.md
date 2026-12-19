@@ -44,7 +44,7 @@ Design work means deciding how something looks: a palette, type, layout, a compo
 
 **The look belongs to the product.** No palette, theme or style is the default here, and none is banned. A product's `DESIGN.md`, or the look its owner has decided, wins on palette, theme, typefaces, materials and mood. Where nothing is decided, design it for this product, from its subject. Two products designed from scratch should not come out the same.
 
-**The quality bar: it holds its place beside the best of its kind.** Before showing anything, put its screenshot side by side, at the same size, with screenshots of two or three best-in-class real products of the same kind. Fix whatever makes it look worse than them (weaker hierarchy, an emptier or flatter composition, less confident colour or type, rougher detail) and compare again. The references measure quality; they are not a look to copy, and a design someone liked is not a template. Each product gets its own original design. Say which references were used.
+**The quality bar: it holds its place beside the best of its kind.** Before showing anything, put its screenshot side by side, at the same size, with screenshots of two or three best-in-class real products of the same kind. Fix whatever makes it look worse than them (weaker hierarchy, an emptier or flatter composition, less confident colour or type, rougher detail) and compare again. The references measure quality; they are not a look to copy, and a design someone liked is not a template. Each product gets its own original design. If the session cannot take real screenshots (no browser or no network), compare against references already in the project or given by the user; with none, skip the comparison and say so in the report with the reason. Never list a reference that was not looked at. Say which references were used.
 
 ## 4. Decide what is being built
 
@@ -138,10 +138,10 @@ The base skill's process (plan, review the plan against the brief, build, critiq
 4. **Review the plan** as the base skill says, and against the quality rules, checking each for its failure on both sides.
 5. **Build** with the tokens as custom properties.
 6. **Render and look.** While working, at laptop and phone size, at rest with nothing opened, and once with each panel or drawer open. Before calling a design finished, at every device class the product supports, in each theme. Ask of each screenshot: does it look shipped and maintained, and like this product rather than any other? Can a stranger say in three seconds what it is for and what to press? Is it the layout for this size, or another one stretched?
-7. **Compare with the best** (3): the screenshot beside two or three best-in-class real products of the same kind. This comes before anyone else sees the work.
+7. **Compare with the best** (3): the screenshot beside two or three best-in-class real products of the same kind. This comes before anyone else sees the work. Without screenshots, follow the fallback in section 3.
 8. **Measure** with the audit (10) at each size and theme, at rest.
 9. **Fix** what the comparison, the screenshots and the numbers show. Check the build against the inventory row by row.
-10. **Report** each screen's main task, the references it was compared with, the inventory with its counts by level, the numbers before and after, each rule you bent and why, and the model that did the design.
+10. **Report** each screen's main task, the references it was compared with (or that the comparison was not done, and why), the inventory with its counts by level, the numbers before and after, each rule you bent and why, and the model that did the design.
 
 **Variations.** When the user has to choose, show two or three, built from the same content and the same core, beside the current page as the control, with the inventory. Variations of one product share its identity: the same system, palette and typefaces, as its `DESIGN.md` gives them. Each differs from the others in one or two deliberate choices that you name (the layout of the first screen, how dense it is, where the brand colour sits). Change the palette or the typefaces across variations only when the palette or the typefaces are what is being chosen.
 
