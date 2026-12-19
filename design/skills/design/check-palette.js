@@ -10,14 +10,14 @@
 // a single theme. Which theme is light and which is dark is worked out from
 // the page colour.
 //
-// The thirteen core tokens are required. A brand field and extra accents are optional:
+// The thirteen core tokens are required. A colour field and extra accents are optional:
 // any token that has an `on-` partner (`band-1` and `on-band-1`, `accent-2`
 // and `on-accent-2`) is checked as text on a fill, and a band without one is a
 // failure, because nothing says what colour its text is.
 //
 // Prints one line per check and exits 0 when every check passes, 1 when one
-// fails, 2 when the file has no usable table. A line starting `note` is advice
-// and does not fail the check.
+// fails, 2 when the file has no usable table. It checks contrast only: which
+// colours a product uses is the product's choice.
 'use strict';
 
 const fs = require('fs');
@@ -39,9 +39,9 @@ const PAIRS = [
 ];
 
 const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-const linear = (v, knee) => (v <= knee ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+const linear = (v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
 const luminance = (hex) => {
-  const [r, g, b] = channels(hex).map((v) => linear(v, 0.03928));
+  const [r, g, b] = channels(hex).map(linear);
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 const contrast = (a, b) => {
@@ -52,17 +52,6 @@ const contrast = (a, b) => {
 const lightness = (hex) => {
   const y = luminance(hex);
   return y > 0.008856 ? 116 * Math.cbrt(y) - 16 : 903.3 * y;
-};
-// OKLCH chroma: how far a colour is from grey.
-const chroma = (hex) => {
-  const [r, g, b] = channels(hex).map((v) => linear(v, 0.04045));
-  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
-  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
-  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-  return Math.hypot(
-    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
-    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
-  );
 };
 
 const [file, heading] = process.argv.slice(2);
@@ -127,11 +116,6 @@ if (names.length === 2 && names[0] === names[1]) names[1] += ' 2';
 
 themes.forEach((theme, index) => {
   const name = names[index];
-  const page = theme.page.toLowerCase();
-  report(page !== '#ffffff' && page !== '#000000', name + ': page is not pure white or pure black');
-  const text = theme.text.toLowerCase();
-  report(text !== '#000000' && text !== '#ffffff', name + ': text is not pure black or white');
-
   const pairs = PAIRS.slice();
   for (const token of Object.keys(theme)) {
     if (token === 'on-accent' || !token.startsWith('on-')) continue;
@@ -149,16 +133,6 @@ themes.forEach((theme, index) => {
     report(
       ratio >= minimum,
       name + ': ' + front + ' on ' + back + ' is ' + ratio.toFixed(1) + ' to 1 (needs ' + minimum + ')'
-    );
-  }
-
-  const tint = chroma(theme.page);
-  const light = lightness(theme.page);
-  const coloured = Object.keys(theme).some((token) => /^band-\d+$/.test(token));
-  if (light > 96 && tint < 0.01 && !coloured) {
-    console.log(
-      'note - ' + name + ': page ' + theme.page + ' is white or grey-white and the palette has no brand field. ' +
-      'Fine if that was chosen; a soft tint is the usual start.'
     );
   }
 });

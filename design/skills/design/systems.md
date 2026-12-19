@@ -2,7 +2,7 @@
 
 A website, a web application and a web game are three different kinds of object. Each has its own layout grammar, components and density. Decide which one a surface is before anything else, and build it in that system. Most bad generated UI is one system wearing another's clothes: an application laid out as a scrolling page, a game drawn as a dashboard, a product site that describes software without showing it.
 
-The skill's quality rules hold in all three (one main task per screen with the rest a step away, polish over ornament, a layout for each device class), and its look defaults apply where a product has no decided look. This file says what each means in each system. It does not add to them.
+The skill's quality rules hold in all three (one main task per screen with the rest a step away, polish over ornament, a layout for each device class). This file says what each means in each system. It does not add to them, and it does not choose a product's look.
 
 Choose by what the person does on the surface, not by what the company sells. (Splitting by surface is how [Impeccable](https://github.com/pbakaus/impeccable) organises its modes.)
 
@@ -52,7 +52,7 @@ A project's design file may name the classes it supports; with none named, it su
 
 - **Layout grammar: sections, each composed for its job.** A page is a sequence of sections that do different things, and they should not all share one template: a split with a product window, a wide figure with a caption, a table, a short run of text. If every section is a heading over a row of equal cards, the page is a template.
 - **The first screen shows the thing.** One message, one picture, one primary action and at most one secondary, under a short header. For software, the picture is the interface or the code; for a place, the place; for a publication, the best piece. Build product pictures as live HTML components so they are sharp at every size. Show what the product does, with realistic content, and nothing it cannot do.
-- **Colour.** The page is the soft neutral; sections are set apart by the step between `page` and `surface`, by a rule or by space. The brand colour is in the primary action, the links and at most one brand field on a screen (often the header, the first screen or the footer). Code and product windows may take the darkest surface.
+- **Colour.** Chosen for the product, with a hierarchy: the primary action leads, and a section's colour changes for a reason (the first screen, a change of subject, the close), not by turn.
 - **Type: a scale with range.** A display size that leads (40 to 72px on a desktop, 30 to 44px on a phone), down to reading text at 17 to 19px. Reading columns stay under 75 characters. Choose faces for the subject; the base skill says how.
 - **Components:** a quiet header (a mark, a few links, one action); product windows and device frames; code panels with a title bar and a copy button; comparison tables; figures with captions; a final action; a footer that is designed, not a link dump.
 - **Density:** generous but not empty. Each section carries one idea and at most one action. A long reference page needs a persistent way to move around it: a sticky section list or a contents panel.
@@ -60,7 +60,7 @@ A project's design file may name the classes it supports; with none named, it su
 - **Shape and depth:** one idea held across the page (for example, small radii with a fine rule, or soft radii with one gentle shadow). Not a mix.
 - **Motion:** state changes on things a person touches, and at most one composed moment on the first screen.
 - **Reading surfaces** (articles, documentation bodies): one text column of 60 to 75 characters at 18 to 20px, colour in the navigation, figures and callouts, nothing decorative behind text.
-- **Watch for:** a centred headline over three equal cards; a first screen that is words and a gradient with no product in it; the same section template down the page; a different colour for every section; a page that is plain white from top to bottom with one coloured button; a screenshot shrunk until nothing in it can be read; a first screen with three messages and four buttons.
+- **Watch for:** a centred headline over three equal cards; a first screen that is words and a gradient with no product in it; the same section template down the page; a different colour for every section for no reason; a near-colourless page that nobody would remember; a screenshot shrunk until nothing in it can be read; a first screen with three messages and four buttons.
 
 ## Web application
 
@@ -103,12 +103,12 @@ An application has **no hero and no sections.** It opens on the work. If a mocku
 
 - **Components.** Use the standard ones, because people already know how to operate them: sidebar navigation in groups (two levels at most), tabs, breadcrumbs, a command or search field, a toolbar with groups, filter chips, sortable tables with sticky headers and row selection, master and detail panes, forms with labels above their fields, segmented controls, menus, dialogs and sheets, toasts, badges and status pills, a status bar. Every one in every state.
 - **Density:** compact to comfortable. The work area holds the main task's object (the table, the board, the canvas, the form) at a readable size. Empty space separates groups; it is not a place to park more controls.
-- **Colour.** The shell and the work area are different steps of the neutral: content sits on `surface`, the frame on `page` or on the brand field (a sidebar or a top bar in the brand colour is a common, established choice). The brand colour is otherwise spent on what a person must find: the primary action, the selection, links. Status colours mark status, and a category colour stays the same everywhere it appears.
+- **Colour.** The shell and the work area read as different surfaces, and the frame may carry the product's colour (a coloured sidebar or top bar is an established choice). Inside the work area colour goes to what a person must find: the primary action, the selection, links, status. A category colour stays the same everywhere it appears.
 - **Type:** one family is usually right, with fixed-width digits for figures (`font-variant-numeric: tabular-nums` on the elements that hold figures). Six sizes at most.
 - **Shape and depth:** small radii (4 to 8px on controls, 8 to 12px on panels). Group by a surface step or by a 1px rule, one method per level. Shadows only under what floats.
 - **Motion:** 100 to 200ms, on state changes only.
 - **Flavours inside the system.** *Dashboard and admin:* lead with what needs a decision, then the table. *Consumer app:* roomier, larger targets, one main action per screen. *Commerce and booking:* the item and the price lead, and costs never appear late. *Ambient display:* a few very large figures readable across a room.
-- **Watch for:** a marketing page layout with app content poured in; cards with large padding where a table belongs; a near-black shell with glowing accents; a coloured header on every panel; every pane and panel open at once; a toolbar of fifteen equal buttons; a toolbar missing because it looked cleaner; a feature with no labelled way to reach it.
+- **Watch for:** a marketing page layout with app content poured in; cards with large padding where a table belongs; a coloured header on every panel; every pane and panel open at once; a toolbar of fifteen equal buttons; a toolbar missing because it looked cleaner; a feature with no labelled way to reach it.
 
 ### Control-dense
 
@@ -116,7 +116,7 @@ An application has **no hero and no sections.** It opens on the work. If a mocku
 
 - **Density means organised and reachable, not everything expanded.** The screen holds more than an ordinary application screen because its main task reads more at once. It does not hold everything the tool can do. Keep open the panels the main task reads together, and give every other panel a fixed, labelled place it opens from: a tab inside a panel, a collapsed header with a one-line summary, a drawer.
 - **What does not apply:** a cap on outlined elements (bordered rows are how a dense panel is read). Run the audit with `{ type: 'control-dense' }`.
-- **Focal point:** still one: what the person acts on now (the alarm, the order ticket, the canvas). It leads by position, size and the brand colour, and the panels around it are quieter than it is.
+- **Focal point:** still one: what the person acts on now (the alarm, the order ticket, the canvas). It leads by position, size and colour, and the panels around it are quieter than it is.
 - **Layout:** fixed regions, each a named panel with one job, in the same place on every visit. The screen remembers what each person opened.
 - **Density:** rows 28 to 36px with a pointer and 44px on touch. Padding 4, 8, 12. A long list scrolls inside its panel; the frame stays put.
 - **Type:** one family with fixed-width digits. 13 to 14px for data and controls, the figures people act on larger, nothing under the floor.

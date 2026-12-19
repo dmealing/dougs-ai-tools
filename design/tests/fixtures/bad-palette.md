@@ -1,7 +1,7 @@
 # Design: a palette that breaks the rules
 
-The page is pure black, the secondary text is too faint and the accent cannot
-carry white text. check-palette.js must refuse it.
+The secondary text is too faint and the accent cannot carry white text.
+check-palette.js must refuse it.
 
 | Token | Dark (default) | Light | Use |
 |---|---|---|---|

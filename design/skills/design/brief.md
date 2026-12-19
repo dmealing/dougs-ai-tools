@@ -7,12 +7,12 @@ Rules for filling it in:
 - **Base skill first.** The first line of the brief tells the receiver to load Anthropic's `frontend-design` skill and follow it, then to apply this brief on top.
 - **Name the system.** Website, web application or web game, for each surface. This one line changes the result more than any other.
 - **Values, not adjectives.** "Premium", "sleek", "modern", "clean" and "professional" resolve to the same generic page every time. Write the colour, the size, the count, the material.
-- **Say where the brand colour goes.** Name the few places: the primary action, links, the selection, and the one large area if there is one. A brief that lists a palette without saying where it goes gets either a white page with one coloured button or colour on everything.
+- **Say where each colour goes.** Name its job and its places. A brief that lists a palette without saying where it goes gets either a white page with one coloured button or colour on everything.
 - **One main task per screen.** Name the task, list the core that is always visible, and say where the rest opens. If you cannot name them, the design is not ready to brief.
 - **Fix what is decided; open only what is not.** If the layout is settled, say so and ask only for the look, or the reverse.
 - **Features stay reachable.** For a screen that already exists, paste the whole feature inventory, with the core rows marked. A model told nothing will drop features to make the screen look better. A model told only to keep everything will put all of it on the first screen.
 - **Real content.** Give the content to use. Placeholder text produces placeholder design.
-- **References.** Name two or three established products of the same kind and say what to take from each (the layout convention, the density, how little is on screen at rest), and that nothing is to be copied.
+- **References are the quality bar, not the look.** Name two or three best-in-class real products of the same kind. The receiver compares its screenshot with theirs side by side and fixes what makes its own look worse. The design stays original: nothing is copied.
 - **Say where the ornament goes.** For a game, name the few focal elements that carry it. Otherwise a model asked for "premium" decorates every panel.
 - **If the project has a `DESIGN.md`,** paste its brief block into "Hard constraints" and do not restate it in different words.
 
@@ -58,9 +58,7 @@ say so in the report.
 ## Hard constraints
 - **Colours.** Use only these; invent no others. <The token table or list with both theme
   values.>
-- **Brand colour.** It means <one thing> and appears in <the few named places>. The page
-  is the soft neutral, not white and not black. No other hue unless it carries <a named
-  meaning>.
+- **Colour roles.** <What each colour means and where it appears, largest area first.>
 - **Density.** <Row heights and paddings. For a control-dense work screen: which panels
   are open at rest and where each of the others opens from.>
 - **Depth and materials.** <Surface steps, rules or shadows, and which level uses which.
@@ -79,8 +77,8 @@ say so in the report.
 - **Never.** <The project's own list: specific misuses, not whole techniques.>
 
 ## References
-<Two or three established products of the same kind and what to take from each.
-"Borrow the convention, copy nothing." Or "none".>
+<Two or three best-in-class real products of the same kind, to compare the screenshots
+with. "Match their quality, copy nothing.">
 
 ## Variations
 <Either "none: build the one design described" or two or three variations. All share the
@@ -106,10 +104,11 @@ tab or sheet, and what opens out, per class. Light and dark.>
    anything that is what you would produce for any similar product.
 2. Build. Render every size at rest, and once with each panel or drawer open. Look at
    every screenshot yourself: does it look shipped and maintained, and like this product
-   rather than any other; could a stranger say in three seconds what it is for and what to press; is the
-   brand colour present but in few places; is this the layout for this size or another
-   one stretched; in a game, is the ornament on a few things or on everything? Fix what
-   fails.
+   rather than any other; could a stranger say in three seconds what it is for and what to press; does
+   the colour have a hierarchy; is this the layout for this size or another
+   one stretched; in a game, is the ornament on a few things or on everything? Then put
+   each screenshot beside the references and fix whatever makes yours look worse. Report
+   which references you used.
 3. Measure each render with the audit, passing the system as its type. Report the numbers.
 4. Return the inventory with a last column saying where each row is reachable now: always
    visible, one click, panel or drawer, or hover or menu, with the name of its trigger.
@@ -128,9 +127,9 @@ tab or sheet, and what opens out, per class. Light and dark.>
   line `#DFD8CB`, text `#241F14`, muted `#605A4E`, accent `#9A4729` (text on it `#FFF8F6`,
   as a link `#913E20`, soft `#FFE3D9`), positive `#086337`, notice `#7E4F04`, negative
   `#A92227`, brand field `#4B1F0F` with text `#FBF1ED`.
-- **Brand colour.** Terracotta means "buy": the add-to-basket and checkout buttons, links,
+- **Colour roles.** Terracotta means "buy": the add-to-basket and checkout buttons, links,
   the selected option and the focus ring, plus the home header strip and the footer as
-  fields. The page is warm paper. No other hue; green is stock status only.
+  fields. The page is warm paper. Green is stock status only.
 - **Type.** One humanist sans, weights 400, 600 and 700. Sizes 13, 16, 18, 22, 32 and
   52px. Descriptions 18px, line height 1.6, 65 characters.
 - **Never.** Green as the brand colour, red sale banners, countdown timers, stock

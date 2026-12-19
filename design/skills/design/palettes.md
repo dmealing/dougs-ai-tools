@@ -1,21 +1,15 @@
-# Palette families
+# Starting palettes
 
-Read this when a project has no `DESIGN.md`, or when its palette is being chosen or replaced. It holds ten complete palettes in three families, each with a light and a dark value for every token and each checked for contrast. Take one, move its hue to fit the subject, and write the result into `DESIGN.md`.
+Read this when a project has no `DESIGN.md`, or when its palette is being chosen or replaced. It holds the token names and ten complete palettes, each with a light and a dark value for every token and each checked for contrast.
 
-These are starting points for a product with no decided palette, to re-hue for its subject; a product's `DESIGN.md` overrides them. Each has the same structure: **a page that is not stark white or black, and one brand colour.** The families differ in how much tint the page carries and in which theme leads. None of them is a set of several colours.
-
-## Choose in this order
-
-1. **The brand colour.** One hue, taken from the subject: its existing mark, its materials, its place. If the product already has a colour, that is the one. Avoid the hue you used last unless the subject asks for it.
-2. **The family.** Neutral unless there is a reason: pastel when the product should feel soft, dark when it is used in the dark.
-3. **Move the hue.** Start from the nearest palette, keep the lightness and chroma of each token, change the hue angle, and run the check again.
+They are starting points, not the choice. Colour is chosen per product (the skill's section 7): take the colour from the subject, then start from the nearest palette here and change what the product needs: the hue, how strong the page and the fills are, a second colour. A product's `DESIGN.md` overrides all of it. No family is the default.
 
 ## The tokens
 
 | Token | Use |
 |---|---|
-| `page` | Page background. A soft neutral with a faint tint: not pure white, not black |
-| `surface` | Cards, panels, rows: where content sits, a step lighter than the page |
+| `page` | Page background |
+| `surface` | Cards, panels, rows: where content sits, a step from the page |
 | `raised` | Menus, dialogs, the selected or hovered row |
 | `line` | Dividers and input borders |
 | `text` | Body text and headings on `page`, `surface` and `raised` |
@@ -23,23 +17,22 @@ These are starting points for a product with no decided palette, to re-hue for i
 | `accent` | The brand colour as a fill: primary button, selection, focus ring |
 | `accent-text` | The brand colour adjusted to pass contrast as text: links |
 | `on-accent` | Text and icons on an accent fill |
-| `accent-soft` | Selected or highlighted background: the brand colour as a pale tint |
+| `accent-soft` | Selected or highlighted background: the brand colour as a tint |
 | `positive`, `notice`, `negative` | Status only, always with a word or an icon |
-| `band-1`, `on-band-1` | The brand field and its text: the brand colour as one large area. Optional |
+| `band-1`, `on-band-1` | A colour field and its text: colour over a large area (a header, a hero, a sidebar, a footer). Optional |
 
 How the colour is used:
 
-- **The brand colour appears in a few fixed places:** the primary action, links, the selected item, the focus ring, and at most one brand field in view at a time (a header, a hero, a sidebar or a footer). If a screenshot is mostly brand colour, it is too much.
-- **Neutrals carry everything else.** Sections are set apart by the step between `page` and `surface`, by a rule, or by space, not by a new hue.
-- **A further colour has to carry meaning:** status, a category the person filters by, a series in a chart, a player or a team. Add it as `accent-2` with `on-accent-2` (the check covers any such pair), keep it the same everywhere, and never use it to decorate. A hue per section or per panel is the rainbow this file exists to prevent.
-- **Text on a fill uses that fill's `on-` colour.** `muted` is not checked against the brand field.
+- **Colour has a hierarchy.** One colour leads and marks what a person acts on. How much area colour takes (a button, a field, a whole page) is a choice made for the product.
+- **A further colour has a job:** status, a category the person filters by, a series in a chart, a player or a team, a second brand colour. Add it as `accent-2` with `on-accent-2` or `band-2` with `on-band-2` (the check covers any such pair), and keep its job the same everywhere. A hue per section or per panel for no reason is misuse.
+- **Text on a fill uses that fill's `on-` colour.** `muted` is not checked against a colour field.
 - **Custom properties only.** Define every token on `:root` with both values (`light-dark()`), and use no raw colour in a component.
 
 Check any table in this format with `node check-palette.js <file>`, or one palette from this file with `node check-palette.js palettes.md "Cobalt"`.
 
 ## Making your own
 
-Work in OKLCH: lightness and chroma stay put while the hue moves, which is what lets a palette be re-hued safely. The numbers the palettes below were built from:
+Work in OKLCH: lightness and chroma stay put while the hue moves, which is what lets a palette be re-hued safely. The numbers the palettes below were built from (they describe these ten and are not limits):
 
 | Part | Lightness | Chroma |
 |---|---|---|
@@ -47,7 +40,7 @@ Work in OKLCH: lightness and chroma stay put while the hue moves, which is what 
 | Light surface | 0.988 | under 0.01 |
 | Ink | 0.24 | 0.02, in the page's hue |
 | Brand colour as a fill, light theme | 0.45 to 0.52 | 0.09 to 0.17 |
-| Brand field | 0.3 | 0.05 to 0.085 |
+| Colour field | 0.3 | 0.05 to 0.085 |
 | Dark page | 0.235, each surface step about 0.04 lighter | 0.01 to 0.018 |
 | Brand colour, dark theme | 0.78 | 0.09 to 0.13 |
 
@@ -55,7 +48,7 @@ Other well-made public palettes to study or borrow from, each under its own lice
 
 ## Neutral systems
 
-The usual start. A soft light neutral page with a faint tint of the brand hue, near-white surfaces, dark ink, and one brand colour that passes contrast as a button and as a link. The dark partner is deep slate in the same hue, not black.
+A light neutral page with a faint tint of the brand hue, near-white surfaces, dark ink, and a brand colour that passes contrast as a button and as a link. The dark partner is deep slate in the same hue.
 
 ### Cobalt
 
@@ -76,8 +69,8 @@ Cool grey with a cobalt blue. Suits tools, data and reference products, and anyt
 | `positive` | `#086337` | `#80DBA2` | Status: success |
 | `notice` | `#7E4F04` | `#EFC876` | Status: needs attention |
 | `negative` | `#A92227` | `#FB9890` | Status: error, danger |
-| `band-1` | `#0F2D57` | `#1D3559` | The brand field: one header, hero, sidebar or footer |
-| `on-band-1` | `#EFF4FC` | `#EAEFF5` | Text on the brand field |
+| `band-1` | `#0F2D57` | `#1D3559` | The colour field: a header, hero, sidebar or footer |
+| `on-band-1` | `#EFF4FC` | `#EAEFF5` | Text on the colour field |
 
 ### Teal
 
@@ -98,8 +91,8 @@ Blue-grey with a deep teal. Suits health, operations and home products: calm, an
 | `positive` | `#086337` | `#80DBA2` | Status: success |
 | `notice` | `#7E4F04` | `#EFC876` | Status: needs attention |
 | `negative` | `#A92227` | `#FB9890` | Status: error, danger |
-| `band-1` | `#003538` | `#0D3D3F` | The brand field: one header, hero, sidebar or footer |
-| `on-band-1` | `#EBF6F7` | `#E7F1F1` | Text on the brand field |
+| `band-1` | `#003538` | `#0D3D3F` | The colour field: a header, hero, sidebar or footer |
+| `on-band-1` | `#EBF6F7` | `#E7F1F1` | Text on the colour field |
 
 ### Forest
 
@@ -120,8 +113,8 @@ Green-grey with a forest green. Suits money, growth and outdoor subjects. Keep t
 | `positive` | `#086337` | `#80DBA2` | Status: success |
 | `notice` | `#7E4F04` | `#EFC876` | Status: needs attention |
 | `negative` | `#A92227` | `#FB9890` | Status: error, danger |
-| `band-1` | `#0F3620` | `#1B3E29` | The brand field: one header, hero, sidebar or footer |
-| `on-band-1` | `#EDF6F0` | `#EAF1EB` | Text on the brand field |
+| `band-1` | `#0F3620` | `#1B3E29` | The colour field: a header, hero, sidebar or footer |
+| `on-band-1` | `#EDF6F0` | `#EAF1EB` | Text on the colour field |
 
 ### Plum
 
@@ -142,8 +135,8 @@ Warm grey with a muted plum. Suits creative and developer products that want som
 | `positive` | `#086337` | `#80DBA2` | Status: success |
 | `notice` | `#7E4F04` | `#EFC876` | Status: needs attention |
 | `negative` | `#A92227` | `#FB9890` | Status: error, danger |
-| `band-1` | `#3A2344` | `#412B4B` | The brand field: one header, hero, sidebar or footer |
-| `on-band-1` | `#F7F1F9` | `#F1EDF3` | Text on the brand field |
+| `band-1` | `#3A2344` | `#412B4B` | The colour field: a header, hero, sidebar or footer |
+| `on-band-1` | `#F7F1F9` | `#F1EDF3` | Text on the colour field |
 
 ### Brick
 
@@ -164,12 +157,12 @@ Warm paper with a brick red. Suits editorial, publishing, food and history. Keep
 | `positive` | `#086337` | `#80DBA2` | Status: success |
 | `notice` | `#7E4F04` | `#EFC876` | Status: needs attention |
 | `negative` | `#A92227` | `#FB9890` | Status: error, danger |
-| `band-1` | `#501910` | `#54261E` | The brand field: one header, hero, sidebar or footer |
-| `on-band-1` | `#FBF1EE` | `#F5ECEA` | Text on the brand field |
+| `band-1` | `#501910` | `#54261E` | The colour field: a header, hero, sidebar or footer |
+| `on-band-1` | `#FBF1EE` | `#F5ECEA` | Text on the colour field |
 
 ## Pastel systems
 
-The same structure with a page that carries a clear pastel tint. One hue: the page, the soft fills and the brand colour are the same colour at different strengths, not a set of different pastels. Right when the product should feel soft and approachable; an option, never the default.
+The same structure with a page that carries a clear pastel tint: the page, the soft fills and the brand colour are one hue at different strengths. Suits a product that should feel soft and approachable.
 
 ### Sage
 
@@ -190,8 +183,8 @@ A pale sage page with a deep green. Suits calm work tools, wellbeing, family and
 | `positive` | `#086337` | `#80DBA2` | Status: success |
 | `notice` | `#7E4F04` | `#EFC876` | Status: needs attention |
 | `negative` | `#A92227` | `#FB9890` | Status: error, danger |
-| `band-1` | `#133625` | `#1E3D2D` | The brand field: one header, hero, sidebar or footer |
-| `on-band-1` | `#EDF6F1` | `#E9F1EC` | Text on the brand field |
+| `band-1` | `#133625` | `#1E3D2D` | The colour field: a header, hero, sidebar or footer |
+| `on-band-1` | `#EDF6F1` | `#E9F1EC` | Text on the colour field |
 
 ### Sky
 
@@ -212,8 +205,8 @@ A pale sky page with a clear blue. Suits education, reference and travel.
 | `positive` | `#086337` | `#80DBA2` | Status: success |
 | `notice` | `#7E4F04` | `#EFC876` | Status: needs attention |
 | `negative` | `#A92227` | `#FB9890` | Status: error, danger |
-| `band-1` | `#013050` | `#0F3857` | The brand field: one header, hero, sidebar or footer |
-| `on-band-1` | `#EDF5FB` | `#E9EFF5` | Text on the brand field |
+| `band-1` | `#013050` | `#0F3857` | The colour field: a header, hero, sidebar or footer |
+| `on-band-1` | `#EDF5FB` | `#E9EFF5` | Text on the colour field |
 
 ### Sand
 
@@ -234,12 +227,12 @@ A pale sand page with a terracotta. Suits shops, food, home and craft.
 | `positive` | `#086337` | `#80DBA2` | Status: success |
 | `notice` | `#7E4F04` | `#EFC876` | Status: needs attention |
 | `negative` | `#A92227` | `#FB9890` | Status: error, danger |
-| `band-1` | `#4A200A` | `#512916` | The brand field: one header, hero, sidebar or footer |
-| `on-band-1` | `#FBF1ED` | `#F5EDE9` | Text on the brand field |
+| `band-1` | `#4A200A` | `#512916` | The colour field: a header, hero, sidebar or footer |
+| `on-band-1` | `#FBF1ED` | `#F5EDE9` | Text on the colour field |
 
 ## Dark systems
 
-Dark is the first column here and the default; the light partner is a soft tinted page. For products used in the dark or for hours at a stretch, and for a game whose world is dark. The page is deep slate or charcoal with visible surface steps, never black, and there is still one brand colour: a near-black page with several bright accents is the look to avoid.
+Dark is the first column here and the default; the light partner is a tinted page. For products used in the dark or for hours at a stretch, and for a game whose world is dark. The page is deep slate or charcoal with visible surface steps.
 
 ### Slate
 
@@ -260,8 +253,8 @@ Blue-slate surfaces with a clear light blue. Suits consoles, developer tools and
 | `positive` | `#80DBA2` | `#086337` | Status: success |
 | `notice` | `#EFC876` | `#7E4F04` | Status: needs attention |
 | `negative` | `#FB9890` | `#A92227` | Status: error, danger |
-| `band-1` | `#153758` | `#062F53` | The brand field: one header, hero, sidebar or footer |
-| `on-band-1` | `#EAEFF5` | `#EEF4FB` | Text on the brand field |
+| `band-1` | `#153758` | `#062F53` | The colour field: a header, hero, sidebar or footer |
+| `on-band-1` | `#EAEFF5` | `#EEF4FB` | Text on the colour field |
 
 ### Charcoal
 
@@ -282,5 +275,5 @@ Warm charcoal surfaces with an amber. Suits media, evening and living-room produ
 | `positive` | `#80DBA2` | `#086337` | Status: success |
 | `notice` | `#EFC876` | `#7E4F04` | Status: needs attention |
 | `negative` | `#FB9890` | `#A92227` | Status: error, danger |
-| `band-1` | `#4B2E07` | `#422700` | The brand field: one header, hero, sidebar or footer |
-| `on-band-1` | `#F3EDE7` | `#F9F2EB` | Text on the brand field |
+| `band-1` | `#4B2E07` | `#422700` | The colour field: a header, hero, sidebar or footer |
+| `on-band-1` | `#F3EDE7` | `#F9F2EB` | Text on the colour field |

@@ -2,7 +2,7 @@
 
 > **Experimental.** The rules, the targets and the design-file format may change. Tell us what breaks.
 
-A Claude Code skill for any work that changes how a web page, an app screen or a game screen looks. It is a layer on top of Anthropic's [`frontend-design`](https://github.com/anthropics/skills/tree/main/skills/frontend-design) skill: it tells the agent to load that skill first and then adds what that skill leaves open. Five shared principles, three style systems chosen by what is being built, palette families with exact values, a feature inventory that keeps every feature reachable through a redesign, a per-project `DESIGN.md`, a brief template, and two scripts that measure the result. It recommends Claude Fable for design work and tells you so before it starts.
+A Claude Code skill for any work that changes how a web page, an app screen or a game screen looks. It is a layer on top of Anthropic's [`frontend-design`](https://github.com/anthropics/skills/tree/main/skills/frontend-design) skill: it tells the agent to load that skill first and then adds what that skill leaves open. Three quality rules, a quality bar, three style systems chosen by what is being built, starting palettes with exact values, a feature inventory that keeps every feature reachable through a redesign, a per-project `DESIGN.md`, a brief template, and two scripts that measure the result. It recommends Claude Fable for design work and tells you so before it starts.
 
 ## Why a layer, and why so few rules
 
@@ -10,30 +10,31 @@ Each earlier version of this skill turned the last complaint into a rule, and th
 
 1. The first asked for near-white pages, one accent and as little decoration as possible. Everything came out tidy, flat and the same.
 2. The second asked for bands of colour, pastel palettes, every feature kept and ornament for games. Results came out rainbow-coloured, jammed with every capability at once, and decorated on every panel.
+3. The third made a light page with one restrained colour the default. Results came out white and plain.
 
-This version does not add a third set of rules. It was rebuilt from a set of real, shipped designs that the owner marked as liked or disliked, and it keeps what those marks have in common as **five principles**, each stated with the way it fails on both sides:
+This version has no colour rule in either direction. The goal is a design that is as good as the best of its kind, so it keeps three quality rules, each stated with the way it fails on both sides, and adds a quality bar:
 
-| Principle | Too little | Too much |
+| Quality rule | Too little | Too much |
 |---|---|---|
-| It looks like an established product of its kind | Cheap: loose alignment, default styling | Generic, or a costume the product did not choose |
-| A light page, not stark white, and one restrained brand colour | Black and white | A hue per section, pastels everywhere |
 | One main task per screen, and the rest a step away | Features buried or lost | Every capability shown at once |
 | Polish over ornament | Flat boxes | Effects on every surface |
 | A layout for each device class | One layout shrunk | One layout stretched |
 
-The last three are quality rules for every product. The first two are look defaults only for a product with no decided look: a project's `DESIGN.md` sets its own palette, theme, type and mood, and products are meant to look different from each other.
+**The quality bar.** Before anything is shown, its screenshot is put side by side with two or three best-in-class real products of the same kind, and whatever makes it look worse than them is fixed. The references measure quality. They are not a look to copy: each product gets its own original design, and the report says which references were used.
+
+**Colour is chosen per product.** A light page or a dark one, white, pastels, saturated colour: none is the default and none is banned. Colour fails only by misuse: a different hue per section for no reason, colour everywhere with no hierarchy, or a near-colourless page that nobody would remember. A project's `DESIGN.md` sets its own palette, theme, type and mood, and products are meant to look different from each other.
 
 Anthropic's `frontend-design` skill already does the hard part: it makes the model take a point of view from the subject, plan before building, review the plan against the brief and recognise the looks it falls into by default. This skill loads it, defers to it, and covers what it does not:
 
 | Left open by the base skill | What this layer adds |
 |---|---|
 | A website, an application and a game get the same advice | **Three style systems**, each with its own layout grammar, components and density. An application is a shell, not a page. A game is a play area with a small HUD and drawers, and its look comes from the game's own design file |
-| Colour is "4 to 6 named hex values" | **Ten palettes in three families** (neutral, pastel, dark), each a light page with one brand colour, with exact light and dark values for fifteen tokens, checked for contrast by script |
+| Colour is "4 to 6 named hex values" | **Named tokens and ten starting palettes** with exact light and dark values, checked for contrast by script. The colour itself is chosen per product |
 | How much one screen should hold | **One main task per screen.** Its core is always visible; everything else is one click away, in a panel or drawer, or in a hover or menu |
 | Nothing about existing screens | **A feature inventory**: every control, stat and action is listed before a redesign and mapped to where it can be reached after it. Only an unreachable feature fails |
 | One screen size | **Seven device classes**, from a phone to a 4K wall, each with its own layout |
 | The plan lives in one conversation | **`DESIGN.md`** in the repository, so the tenth page matches the first |
-| Self-critique by eye | **An audit** that counts, per system, and a palette checker |
+| Self-critique by eye | **A comparison with the best of its kind**, an audit that counts, per system, and a palette checker |
 | No word on the model | **A recommendation** (Claude Fable), with the choice left to you |
 
 ## What the skill does
@@ -46,9 +47,10 @@ When UI work starts, the agent:
 4. **Reads `DESIGN.md`** at the repository root if there is one, and uses its values exactly. If there is none and the work is a new design or a restyle, it decides the values and writes the file first.
 5. **Names the main task of each screen** and the core that stays visible, and puts the rest behind labelled triggers.
 6. **Lists every feature of a screen that already exists** before it redesigns it, and maps each row to where it is reachable in the new design.
-7. **Chooses one brand colour** from the subject and a palette family, then the tokens, checked by script.
+7. **Chooses the colour for the product** from its subject, then the tokens, checked for contrast by script.
 8. **Plans, reviews the plan, builds, takes screenshots** at rest and with each panel open, at every device class the product supports, and looks at them.
-9. **Measures** with `audit.js` and reports the inventory and the numbers, with each rule it bent.
+9. **Compares each screenshot with best-in-class real products** of the same kind and fixes what makes it look worse.
+10. **Measures** with `audit.js` and reports the references, the inventory and the numbers, with each rule it bent.
 
 When you have to choose between variations, they share the product's identity (the same system, palette and typefaces) and differ in one or two named choices. Earlier versions made each variation use a different palette family, layout and typeface, which produced three unrelated products instead of three options for one.
 
@@ -64,9 +66,9 @@ When you have to choose between variations, they share the product's identity (t
 
 Phone portrait and landscape, tablet portrait and landscape, laptop, desktop, and large or full screen (up to 3840 by 2160). Each class gets its own layout: which panels show, what moves into tabs and sheets, and what opens out when there is room. Extra space goes to content, not to margins. Every feature is reachable on every class. The sizes to render are in [systems.md](https://github.com/dmealing/dougs-ai-tools/blob/main/design/skills/design/systems.md).
 
-### The palette families
+### The starting palettes
 
-Five neutral palettes, three pastel and two dark. Every one has the same structure: a soft light page (or a deep slate one in the dark family, never black), near-white surfaces, and one brand colour used for the primary action, links, the selection and at most one large area. The pastel palettes carry a clear tint of one hue; they are an option, not the default. A further colour is allowed only where it carries meaning, such as a category or a data series. They are starting points to re-hue for the subject. See [palettes.md](https://github.com/dmealing/dougs-ai-tools/blob/main/design/skills/design/palettes.md).
+Five neutral palettes, three pastel and two dark, each with a value for every token in both themes. They are starting points to re-hue and adapt for the subject, and no family is the default. See [palettes.md](https://github.com/dmealing/dougs-ai-tools/blob/main/design/skills/design/palettes.md).
 
 ### The feature inventory
 
@@ -76,7 +78,7 @@ So before any redesign of an existing screen, the agent writes a table with four
 
 ### The project design file
 
-`DESIGN.md` at the repository root states one product's design: the system of each surface, personality, the palette table, colour roles, type, layout and density, shape and materials, imagery, motion, a "Never" list and a brief block ready to paste into a prompt. It also records each main screen's main task and where everything else opens. It outranks the five principles, cannot lower the accessibility floors and cannot make a feature unreachable. The format and a complete example are in [design-file.md](https://github.com/dmealing/dougs-ai-tools/blob/main/design/skills/design/design-file.md).
+`DESIGN.md` at the repository root states one product's design: the system of each surface, personality, the palette table, colour roles, type, layout and density, shape and materials, imagery, motion, a "Never" list and a brief block ready to paste into a prompt. It also records each main screen's main task and where everything else opens. It sets the product's look, cannot lower the accessibility floors and cannot make a feature unreachable. The format and a complete example are in [design-file.md](https://github.com/dmealing/dougs-ai-tools/blob/main/design/skills/design/design-file.md).
 
 ### The two scripts
 
@@ -158,8 +160,8 @@ This layer was rewritten after reading what others publish for getting good UI f
 
 - **It depends on another skill.** Without `frontend-design` installed or reachable, the layer works alone and says so, and the result is weaker.
 - **Measurement is not judgment.** A page can pass every target and still be dull or badly composed. The audit can count colours; it cannot tell whether an application looks like software.
-- **The principles come from one owner's taste.** They were drawn from one person's marks on twelve shipped designs. They describe a clean, light, established look well and say little about anything far from it.
-- **Ten palettes are few.** Used unchanged they will become recognisable. The skill says to take the brand colour from the subject and re-hue; it cannot enforce that across projects.
+- **The quality bar is a judgment.** It depends on which references are chosen and on the agent being able to take a screenshot of them. No script checks that the comparison was honest.
+- **Ten palettes are few.** Used unchanged they will become recognisable. The skill says to take the colour from the subject and adapt; it cannot enforce that across projects.
 - **There is no game style here.** The skill says how a game screen is arranged and how much ornament it carries. A game with no design file of its own gets structure and restraint, not a look.
 - **The inventory is only as complete as the look that made it.** A control inside a state, menu or role the agent never opened is not in the list, and the audit's count of controls misses anything built from a plain element with a click handler and anything in a panel that is only built when it opens. Read the inventory before you approve a direction.
 - **What the first screen carries is guidance, not a quota,** and no script enforces it. The audit reports how many controls are on the first screen; a person decides whether that is too many.
@@ -172,7 +174,7 @@ This layer was rewritten after reading what others publish for getting good UI f
 sh design/tests/run.sh
 ```
 
-The tests cover the installer, run `audit.js` against a hand-built fake page with no browser (as each of the four systems, and for sideways scroll, the page colour notes, the three counts of controls and the share of decorated elements), run `check-palette.js` against the example design file, every palette the skill ships, a palette that breaks the rules, a single-theme palette, one with a further colour and a plain white one, and check that the skill, its reference files and the manifests agree with each other and that the skill points at its base. The script tests need `node` and are skipped without it.
+The tests cover the installer, run `audit.js` against a hand-built fake page with no browser (as each of the four systems, and for sideways scroll, the page colour notes, the three counts of controls and the share of decorated elements), run `check-palette.js` against the example design file, every palette the skill ships, a palette that breaks the rules, a single-theme palette, one with a further colour, and pure white, pure black and strongly coloured pages, and check that the skill, its reference files and the manifests agree with each other and that the skill points at its base. The script tests need `node` and are skipped without it.
 
 ## Licence
 
