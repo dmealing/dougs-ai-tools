@@ -23,9 +23,11 @@ They are starting points, not the choice. Colour is chosen per product (the skil
 
 How the colour is used:
 
-- **Colour has a hierarchy.** One colour leads and marks what a person acts on. How much area colour takes (a button, a field, a whole page) is a choice made for the product.
-- **A further colour has a job:** status, a category the person filters by, a series in a chart, a player or a team, a second brand colour. Add it as `accent-2` with `on-accent-2` or `band-2` with `on-band-2` (the check covers any such pair), and keep its job the same everywhere. A hue per section or per panel for no reason is misuse.
-- **Text on a fill uses that fill's `on-` colour.** `muted` is not checked against a colour field.
+- **Hue budget at rest:** stay within at most **2 styling hue families** on a website or web application (base/neutral plus one accent; tiny muted status dots do not add loud hues) and at most **3** on a web game (counting a low-saturation play surface with OKLCH chroma `<= 0.10` as 1). Content images, logos and fixed-colour semantics do not count against the budget. Count rendered hues on the screenshot, not just CSS tokens. Single-hue coloured area has no ceiling.
+- **Colour has a hierarchy.** One colour leads and marks what a person acts on. If a screen feels too grey or nothing stands out, fix hierarchy first with size, contrast, tone, spacing and the existing accent — reach for another hue last.
+- **Restraint on prose and secondary markers.** Keep body and lead or tagline prose on `text` (calm dark neutral in light theme, crisp light neutral in dark theme) rather than bright saturated accent hues. Keep status, category and secondary markers small and desaturated — never panel borders, headings or large solid fills.
+- **A further colour has a job:** status, a category the person filters by, a series in a chart, a player or a team, or a second brand colour within the hue budget. Add it as `accent-2` with `on-accent-2` or `band-2` with `on-band-2` (the check covers any such pair), and keep its job the same everywhere. A hue per section or per panel for no reason is misuse.
+- **Text on a fill uses that fill's `on-` colour.** `muted` is not checked against a colour field. When text sits over a gradient or image, verify rendered pixel contrast against `4.5:1` (normal) or `3:1` (large).
 - **Custom properties only.** Define every token on `:root` with both values (`light-dark()`), and use no raw colour in a component.
 
 Check any table in this format with `node check-palette.js <file>`, or one palette from this file with `node check-palette.js palettes.md "Cobalt"`.

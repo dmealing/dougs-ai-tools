@@ -8,11 +8,11 @@ It is the written form of the plan that Anthropic's `frontend-design` skill asks
 
 ## What it decides and what it cannot
 
-- **Decides:** the style system of each surface (website, web application, web game), the device classes it supports, the main task of each main screen, what is always visible on it and where everything else opens, the palette and what each colour means, the fonts and sizes, density, shape, materials, imagery, motion, and the project's own "Never" list.
+- **Decides:** the style system of each surface (website, web application, web game), the device classes it supports, the main task of each main screen, what is always visible on it and where everything else opens, the palette and what each colour means, the fonts and sizes, density, shape, materials, imagery, motion, explicit keepers (what gives the design warmth and depth) and rejections on both walls (too loud and too flat).
 - **Sets the look:** the palette, theme, type, materials and mood. The skill has no default look and follows the file. A file at the far end of a quality rule is followed and flagged once.
 - **Cannot lower** the floors in the skill's section 8 (contrast, focus, target size, minimum text size). If a design file breaks one, the floor holds and the user is told.
 - **Cannot make a feature unreachable.** The file decides how a screen looks and where each feature is reached, not what the product does.
-- **Should name a middle, not an extreme.** "Every control stays on screen", "a frame on every panel", "a colour for every section" and "no colour at all" each produce the result they describe. Name the core that is always visible and where the rest opens; name the few elements that carry ornament; name each colour's job and where it goes.
+- **Must guard both walls.** Name what makes the product fail on the *too loud / multi-hue / busy* side AND on the *too flat / stripped* side, alongside explicit **keepers** (such as shaded surfaces, card elevation or palette warmth) so later edits neither escalate clutter nor flatten away craft. Name the core that is always visible and where the rest opens; name the few elements that carry ornament; name each colour's job and where it goes.
 
 ## Format
 
@@ -28,9 +28,9 @@ Plain Markdown with these sections, in this order. Keep it to about a hundred li
 | `## Type` | The typefaces and what each is for. A table of sizes with the use of each. Line height and column width for reading text. |
 | `## Layout and density` | Per surface: the layout grammar (the sections of a site, the shell regions of an application, the play area and HUD of a game), row heights and the spacing scale. Per main screen: the main task in one line, the core that is always visible, and where everything else opens, by the name of its trigger. What changes per device class. |
 | `## Shape, depth and materials` | Corner radii per kind of element. How depth is made: surface steps, rules, shadows. For a game: the materials, the light direction, the few focal elements that carry ornament, and how a quiet surface is made. |
-| `## Imagery and icons` | The one illustration or photographic style, the icon set, how the product itself is shown, and what is never shown. |
+| `## Imagery and icons` | The one illustration or photographic style, the icon set, how the product itself is shown, and what is never shown (never add unsolicited characters, avatars or mascots). |
 | `## Motion` | What moves and how fast. For a game: what each kind of event does. |
-| `## Never` | The project's own ban list: specific misuses, not whole techniques. |
+| `## Keepers and never` | Two-sided guardrails: **Keep** (specific craft choices to preserve — shaded surfaces, card elevation, palette warmth), **Never (too loud / busy)** (multi-hue clutter, repeated display type, unsolicited mascots) and **Never (too flat / stripped)** (stripping shading, depth or warmth to sterile wireframe boxes). |
 | `## Brief block` | A quoted block that restates the above in a form ready to paste into a prompt. |
 
 ### The palette table
@@ -145,9 +145,11 @@ Photographs of the actual plants in natural light, one consistent crop. No stock
 
 The basket drawer slides in over 200ms. A check mark draws itself when an order is placed. Nothing else moves.
 
-## Never
+## Keepers and never
 
-Green as the brand colour. Sale banners in red. Countdown timers. Stock photographs. Text straight on a photograph without a plate. Costs that first appear at checkout.
+- **Keep:** the warm paper page (`#F6F2EA`), the terracotta header strip and footer band, soft shadows under floating drawers and menus, and real daylight plant photography.
+- **Never (too loud / busy):** green as a second brand colour, red sale banners, countdown timers, unsolicited characters or mascots, text straight on a photograph without a plate, costs that first appear at checkout.
+- **Never (too flat / stripped):** pure stark white with zero page warmth, removing the terracotta band or drawer elevation, or collapsing card spacing into bare wireframe rows.
 
 ## Brief block
 
@@ -159,6 +161,6 @@ Green as the brand colour. Sale banners in red. Countdown timers. Stock photogra
 > **Where the brand colour goes.** Buttons, links, selection, focus, the home header strip and the footer. Nowhere else.
 > **Type.** One humanist sans, weights 400, 600 and 700, fixed-width digits. Sizes 13, 16, 18, 22, 32 and 52px and no others.
 > **Shape.** 12px on photographs and cards, 8px on buttons and inputs.
-> **Never.** Green as the brand colour, red sale banners, timers, stock photographs, text straight on photographs, late costs.
-> **Process.** Name each screen's main task and inventory every existing screen first, keeping every row reachable; plan; build; render each device class in both themes; look; measure with the audit; report the inventory, the numbers and any rule bent.
+> **Keepers and never.** Keep warm paper page, terracotta header/footer bands and soft drawer elevation. Never (too loud): green as brand colour, red sale banners, timers, unsolicited mascots, stock photos, unprotected text on photos, late costs. Never (too flat): stark unshaded wireframe boxes or stripping palette warmth.
+> **Process.** Name each screen's main task and inventory every existing screen first, keeping every row reachable; plan; build; render each device class in both themes; look and compare on both walls (too loud and too flat); measure with the audit; report the inventory, the numbers and any audit overage as an open decision for the owner.
 ```
