@@ -37,9 +37,10 @@
   // every-surface clutter) and applications allow up to 5%. On games,
   // whole-screen `decoratedShare` is reported and not judged so crafted play
   // surfaces and pieces are never penalised; instead, `chromeDecoratedShare`
-  // judges ornament on game chrome only (elements outside `[data-play-surface]`,
-  // elements inside `[data-game-chrome]`, or standard chrome landmarks when
-  // `data-play-surface` is absent) against a 5% ceiling.
+  // judges ornament on game chrome only (elements outside `[data-play-surface]`
+  // other than the wrappers around it, elements inside `[data-game-chrome]`, or
+  // standard chrome landmarks when `data-play-surface` is absent) against a 5%
+  // ceiling.
   //
   // `stylingHues` counts distinct non-neutral styling hue families (OKLCH
   // chroma >= 0.04, excluding media elements such as `<img>` and tiny muted
