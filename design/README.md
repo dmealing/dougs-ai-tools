@@ -12,17 +12,17 @@ Each earlier version of this skill turned the last complaint into a rule, and th
 2. The second asked for bands of colour, pastel palettes, every feature kept and ornament for games. Results came out rainbow-coloured, jammed with every capability at once, and decorated on every panel.
 3. The third made a light page with one restrained colour the default. Results came out white and plain.
 
-This version has no colour rule in either direction. The goal is a design that is as good as the best of its kind, so it keeps three quality rules, each stated with the way it fails on both sides, and adds a quality bar:
+This version guards **both walls** equally — *too loud / multi-hue / busy* and *too flat / stripped of warmth, shading and depth*. It keeps three quality rules, calibrated loudness ceilings that protect craft while blocking clutter, a two-sided quality bar, and an incremental redesign rule for existing screens:
 
 | Quality rule | Too little | Too much |
 |---|---|---|
 | One main task per screen, and the rest a step away | Features buried or lost | Every capability shown at once |
-| Polish over ornament | Flat boxes | Effects on every surface |
+| Polish over ornament | Flat boxes stripped of warmth and depth | Effects, display type or mascots on every surface |
 | A layout for each device class | One layout shrunk | One layout stretched |
 
-**The quality bar.** Before anything is shown, its screenshot is put side by side with two or three best-in-class real products of the same kind, and whatever makes it look worse than them is fixed. The references measure quality. They are not a look to copy: each product gets its own original design, and the report says which references were used.
+**The quality bar.** Before anything is shown, its screenshot is put side by side with two or three strong real products of the same kind, chosen fresh per project and including at least one calm, trust-oriented, long-use reference from outside loud genres. Both failure modes (too loud and too flat) are checked equally, each revision records which direction it moved the screen, nothing is copied, and the report names every reference used.
 
-**Colour is chosen per product.** A light page or a dark one, white, pastels, saturated colour: none is the default and none is banned. Colour fails only by misuse: a different hue per section for no reason, colour everywhere with no hierarchy, or a near-colourless page that nobody would remember. A project's `DESIGN.md` sets its own palette, theme, type and mood, and products are meant to look different from each other.
+**Colour is chosen per product within a calm hue budget.** No palette or theme is banned, and shaded bands, soft gradients, card shadows and warm light palettes are welcome on a disciplined system. At rest, websites and applications stay within **2 styling hue families** (base/neutral plus one accent; tiny muted status dots do not count) and games within **3** (counting a low-saturation play surface with OKLCH chroma `<= 0.10` as 1). Body and lead prose stay on calm neutrals, secondary/status markers stay small and desaturated, and hierarchy is solved with size, contrast, tone and spacing before reaching for extra hues. A project's `DESIGN.md` sets its palette, keepers and two-sided guardrails.
 
 Anthropic's `frontend-design` skill already does the hard part: it makes the model take a point of view from the subject, plan before building, review the plan against the brief and recognise the looks it falls into by default. This skill loads it, defers to it, and covers what it does not:
 
@@ -46,13 +46,13 @@ When UI work starts, the agent:
 3. **Names the style system** for each surface: website, web application or web game, and whether a work screen is control-dense.
 4. **Reads `DESIGN.md`** at the repository root if there is one, and uses its values exactly. If there is none and the work is a new design or a restyle, it decides the values and writes the file first.
 5. **Names the main task of each screen** and the core that stays visible, and puts the rest behind labelled triggers.
-6. **Lists every feature of a screen that already exists** before it redesigns it, and maps each row to where it is reachable in the new design.
-7. **Chooses the colour for the product** from its subject, then the tokens, checked for contrast by script.
-8. **Plans, reviews the plan, builds, takes screenshots** at rest and with each panel open, at every device class the product supports, and looks at them.
-9. **Compares each screenshot with best-in-class real products** of the same kind and fixes what makes it look worse.
-10. **Measures** with `audit.js` and reports the references, the inventory and the numbers, with each rule it bent.
+6. **Starts incrementally on existing screens:** reproduces the built screen from its real markup and stylesheets, lists every existing feature, control and content item before changing anything, fixes objective accessibility defects first, and proposes small, numbered, reversible improvements (unless a ground-up redesign is asked for).
+7. **Chooses the colour for the product** from its subject within the hue budget, then the tokens, checked for contrast by script.
+8. **Plans, reviews the plan, builds, takes screenshots** at rest and with each panel open, at every device class the product supports, scaling volume down on quieter secondary pages.
+9. **Compares each screenshot with strong real products** (including a calm long-use reference) on both walls (too loud and too flat) and fixes what fails.
+10. **Measures** with `audit.js` (plus rendered pixel contrast for text over gradients/images) and reports the references, revision direction, inventory, numbers and any audit overage as an open decision for the owner (never waved through).
 
-When you have to choose between variations, they share the product's identity (the same system, palette and typefaces) and differ in one or two named choices. Earlier versions made each variation use a different palette family, layout and typeface, which produced three unrelated products instead of three options for one.
+When you have to choose between variations, they share the product's identity (the same system, palette and typefaces), differ in one or two named choices, and always include a quiet-but-polished option that preserves depth, warmth and contrast rather than flattening everything to zero. Earlier versions made each variation use a different palette family, layout and typeface, which produced three unrelated products instead of three options for one.
 
 ### The three style systems
 
@@ -78,11 +78,11 @@ So before any redesign of an existing screen, the agent writes a table with four
 
 ### The project design file
 
-`DESIGN.md` at the repository root states one product's design: the system of each surface, personality, the palette table, colour roles, type, layout and density, shape and materials, imagery, motion, a "Never" list and a brief block ready to paste into a prompt. It also records each main screen's main task and where everything else opens. It sets the product's look, cannot lower the accessibility floors and cannot make a feature unreachable. The format and a complete example are in [design-file.md](https://github.com/dmealing/dougs-ai-tools/blob/main/design/skills/design/design-file.md).
+`DESIGN.md` at the repository root states one product's design: the system of each surface, personality, the palette table, colour roles, type, layout and density, shape and materials, imagery, motion, explicit keepers plus rejections on both walls (too loud and too flat), and a brief block ready to paste into a prompt. It also records each main screen's main task and where everything else opens. It sets the product's look, cannot lower the accessibility floors and cannot make a feature unreachable. The format and a complete example are in [design-file.md](https://github.com/dmealing/dougs-ai-tools/blob/main/design/skills/design/design-file.md).
 
 ### The two scripts
 
-- **`audit.js`** is one function. Run inside a rendered page (a devtools evaluate call, Playwright's `page.evaluate`, or the console) it reads the computed style of every visible element and returns JSON. It judges, against the targets of the system you pass (`{ type: 'website' }`, `'application'`, `'game'` or `'control-dense'`): font sizes, smallest text, monospace and capitals share, outlined elements, the number of colours and radii, text failing contrast, and whether the page scrolls sideways. It reports without judging, because each can be wrong in both directions: whether the page is white or near black, the large coloured areas, three counts of controls (in the document, visible now, on the first screen), and the share of elements that carry a gradient, shadow or other effect.
+- **`audit.js`** is one function. Run inside a rendered page (a devtools evaluate call, Playwright's `page.evaluate`, or the console) it reads the computed style of every visible element and returns JSON. It judges, against the targets of the system you pass (`{ type: 'website' }`, `'application'`, `'game'` or `'control-dense'`): font sizes, smallest text, monospace and capitals share, outlined elements, distinct styling hue families (`<= 2` on websites/apps, `<= 3` on games), decorated elements (`<= 20%` on websites, `<= 5%` on apps, `<= 5%` of chrome only on games, so crafted play surfaces are never penalised; the header comment of [audit.js](https://github.com/dmealing/dougs-ai-tools/blob/main/design/skills/design/audit.js) says what counts as chrome), the number of colours and radii, text failing contrast, and whether the page scrolls sideways. Any measure past its target is surfaced to the owner as an open decision. Text over gradients or images is flagged in `info` (`textOnImage`) for a rendered pixel-contrast check. It reports without judging: whether the page is white or near black, the large coloured areas (`colouredSurfaces`, with no ceiling on single-hue area), and three counts of controls (in the document, visible now, on the first screen).
 - **`check-palette.js`** checks a palette table before anything is built: `node check-palette.js DESIGN.md`. It computes the contrast of every text and background pairing in each theme and exits non-zero if one fails.
 
 Neither sees whether a page is well composed or looks like its kind. The screenshots are for that.
@@ -174,7 +174,7 @@ This layer was rewritten after reading what others publish for getting good UI f
 sh design/tests/run.sh
 ```
 
-The tests cover the installer, run `audit.js` against a hand-built fake page with no browser (as each of the four systems, and for sideways scroll, the page colour notes, the three counts of controls and the share of decorated elements), run `check-palette.js` against the example design file, every palette the skill ships, a palette that breaks the rules, a single-theme palette, one with a further colour, and pure white, pure black and strongly coloured pages, and check that the skill, its reference files and the manifests agree with each other and that the skill points at its base. The script tests need `node` and are skipped without it.
+The tests cover the installer, run `audit.js` against a hand-built fake page with no browser (as each of the four systems, and for sideways scroll, the page colour notes, the three counts of controls, distinct styling hue families including blended lighting, and decorated elements including chrome-only checks on games), run `check-palette.js` against the example design file, every palette the skill ships, a palette that breaks the rules, a single-theme palette, one with a further colour, and pure white, pure black and strongly coloured pages, and check that the skill, its reference files and the manifests agree with each other and that the skill points at its base. The script tests need `node` and are skipped without it.
 
 ## Licence
 

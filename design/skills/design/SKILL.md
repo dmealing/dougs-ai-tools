@@ -39,12 +39,12 @@ Design work means deciding how something looks: a palette, type, layout, a compo
 **Three quality rules, for every product.** Each has a failure on both sides, and the aim is the middle.
 
 1. **One main task per screen, and the rest a step away.** What the main task needs is always visible and dominant. Everything else stays reachable behind a labelled control: one click, a panel, a drawer, a hover (section 6). *Too little on screen:* features buried or lost. *Too much:* every capability shown at once.
-2. **Polish over ornament.** Quality comes from alignment, spacing, a type scale, consistent components and complete states. Depth and decoration go on a few focal elements, and the surfaces around them are quiet. *Too little:* flat boxes that read as a prototype. *Too much:* frames, textures, glows and effects on every surface.
+2. **Polish over ornament.** Quality comes from alignment, spacing, a type scale, consistent components and complete states. Depth and decoration go on a few focal elements while surrounding surfaces stay quiet — do not ban shaded backgrounds, soft gradients, card shadows or warm light palettes on a disciplined 2-hue system. *Too little:* flat boxes stripped of warmth, shading and depth. *Too much:* frames, textures, glows and effects on every surface. Use condensed or display faces only on a few focal titles or figures per screen, never repeated across every row or cell. Never add decorative characters, avatars or mascots unless explicitly asked; treat illustration as a loud element with a strict budget and default to plain initials or simple marks in dense lists.
 3. **A layout for each device class.** Phone, tablet, laptop, desktop and large screen each get a layout designed for them, not one layout stretched or shrunk (the classes are in `${CLAUDE_SKILL_DIR}/systems.md`).
 
 **The look belongs to the product.** No palette, theme or style is the default here, and none is banned. A product's `DESIGN.md`, or the look its owner has decided, wins on palette, theme, typefaces, materials and mood. Where nothing is decided, design it for this product, from its subject. Two products designed from scratch should not come out the same.
 
-**The quality bar: it holds its place beside the best of its kind.** Before showing anything, put its screenshot side by side, at the same size, with screenshots of two or three best-in-class real products of the same kind. Fix whatever makes it look worse than them (weaker hierarchy, an emptier or flatter composition, less confident colour or type, rougher detail) and compare again. The references measure quality; they are not a look to copy, and a design someone liked is not a template. Each product gets its own original design. If the session cannot take real screenshots (no browser or no network), compare against references already in the project or given by the user; with none, skip the comparison and say so in the report with the reason. Never list a reference that was not looked at. Say which references were used.
+**The quality bar: it holds its place beside the best of its kind.** Before showing anything, put its screenshot side by side, at the same size, with screenshots of two or three strong real products of the same kind, chosen fresh per project. Include at least one calm, trust-oriented, long-use reference from outside loud genres so a busy genre never sets the bar on its own. Check for **both** failure modes equally — *too loud / multi-hue / busy* and *too flat / stripped of warmth, shading and depth* — fix what fails, record which direction each revision moved the screen, and compare again. References measure quality; copy nothing. Without screenshots (no browser or network), compare against references already in the project or given by the user; with none, skip and state why. Never list a reference not looked at, and name every reference used.
 
 ## 4. Decide what is being built
 
@@ -64,7 +64,7 @@ A website, a web application and a web game are three different kinds of object,
 
 Look for `DESIGN.md` at the repository root (`git rev-parse --show-toplevel`).
 
-- **If it exists,** read all of it. It decides the system for each surface, each screen's main task and what opens from where, the palette, the fonts, sizes, density, shape, imagery, motion and the project's own ban list. Use its values exactly and invent no others.
+- **If it exists,** read all of it. It decides the system for each surface, each screen's main task and what opens from where, the palette, fonts, sizes, density, shape, imagery, motion, explicit keepers (such as shaded surfaces, card elevation or palette warmth) and rejections on both walls (too loud and too flat). Use its values exactly and invent no others.
 - **If it does not exist and the work is a new design or a restyle,** decide the values (sections 3, 4, 6 and 7, with the base skill's plan), and write `DESIGN.md` first in the format in `${CLAUDE_SKILL_DIR}/design-file.md`. Check its palette with `node ${CLAUDE_SKILL_DIR}/check-palette.js DESIGN.md`, fix what fails, and show the file to the user before building.
 - **If it does not exist and the work is a small change,** match what the product already does and do not create the file unasked.
 
@@ -88,9 +88,9 @@ Every screen has **one main task**: what most people come to it to do, most of t
 - **Scrolling is not a click.** On a page that scrolls, a later section is `always visible: <section>`.
 - **What the first screen carries at rest,** as a guide and not a quota. *Website:* one message, the product shown, one primary action. *Application:* the shell, the work area for the main task, one primary action, the everyday toolbar controls, and at most one side pane. *Control-dense work tool:* the same, with the few panels the main task reads together open. *Game:* the play area, the player's own pieces, a small HUD and one primary action. The test for any screenshot: can a stranger say in three seconds what this screen is for and what to press?
 
-**The feature inventory** is mandatory before any redesign or restyle of a screen that already exists. It is a reachability check: everything a person can do or read from the screen today can still be reached from it afterwards. It is not a list of what must be on screen at once.
+**Incremental redesign and feature inventory.** When improving an existing built screen (unless a ground-up redesign is explicitly requested): (1) start from the built screen's real markup and stylesheets — reproduce it first before editing; (2) inventory every existing feature, control and content item before changing anything so zero features are silently dropped or hidden unasked; (3) fix objective accessibility defects first (such as text failing the 4.5:1 WCAG AA floor); (4) propose small, numbered, reversible improvements rather than starting over from a blank canvas.
 
-Open every screen in scope, in every state, tab, menu and panel, and list everything a person can use or read there, one row each:
+The feature inventory is a reachability check: everything a person can do or read from the screen today stays reachable afterwards. Open every screen in scope, in every state, tab, menu and panel, and list each item:
 
 | Screen | Element | Kind | Where it is reachable |
 |---|---|---|---|
@@ -108,14 +108,12 @@ When a rule that asks for less meets a feature, the feature moves down a level o
 
 ## 7. Colour
 
-Colour is chosen per product, for the best result. A light page or a dark one, white, pastels, saturated colour, one hue or several: each can be right, and each is judged on the screenshot beside the references (section 3). Take the colour from the subject: its existing mark, its materials, its place.
+Colour is chosen per product from its subject (its mark, materials and place) and judged on the screenshot beside the references (section 3). Both light and dark themes, warm palettes and colour fields can be right when disciplined.
 
-**Colour fails only by misuse:** a different hue per section or panel for no reason; colour everywhere with no hierarchy, so nothing leads; a near-colourless page that nobody would remember.
-
-- **Every colour has a job** (the action, a surface, a status, a category, a data series) and the same job everywhere it appears.
-- **Status colours are only for status,** and never the only signal: pair each with a word or an icon.
-- **Use tokens** as custom properties, with no raw colour in a component. The token names, ten starting palettes and the numbers behind them are in `${CLAUDE_SKILL_DIR}/palettes.md`; a starting palette is re-hued and adapted for the subject, not used as it comes.
-- **Both themes are designed** for websites and applications, neither the other inverted; the design file says which is the default. Set `color-scheme: light dark`, give each token both values with `light-dark()`, follow the device on first visit, offer a switch and remember it. A game may have one theme.
+- **Hue budget at rest:** at most **2 styling hue families** on a website or web application (base/neutral plus one accent; tiny muted status dots do not add loud hues) and at most **3** on a web game (counting a low-saturation play surface, OKLCH chroma `<= 0.10`, as 1). Content images, logos and fixed-colour semantics (such as card suits) do not count against the budget. Count rendered hues on the screenshot, not just CSS tokens. There is no ceiling on single-hue coloured area.
+- **Non-accent restraint and readable prose:** every colour has one job, held everywhere. Keep status, category and secondary markers small and desaturated (never panel borders, headings or large solid fills) and always paired with a word or icon. Keep body and lead or tagline prose on calm dark neutrals (or crisp light neutrals on dark themes) rather than bright saturated accent hues.
+- **Hierarchy before extra hues:** treat "too grey / nothing stands out" as a hierarchy problem solved first with size, contrast, tone, spacing and the existing accent — add a hue last. Treat an anchor screenshot as a ceiling on hue and clutter volume, not a floor to escalate from.
+- **Tokens and themes:** define tokens as custom properties with `light-dark()` and `color-scheme: light dark`, with no raw colour in a component. Starting palettes and OKLCH guidance live in `${CLAUDE_SKILL_DIR}/palettes.md`; adapt them for the subject. Design both themes for websites and applications (neither the other inverted), follow the device on first visit, and offer a switch. A game may have one theme.
 
 ## 8. Floors that nothing lowers
 
@@ -137,13 +135,13 @@ The base skill's process (plan, review the plan against the brief, build, critiq
 3. **Write the plan before any code:** the base skill's token plan and wireframes, plus the system, the first screen at rest, what each trigger opens, the palette (checked), the typefaces and sizes, the layout for each device class, and where each inventory row is reachable. If the project has a `DESIGN.md`, most of this is already decided.
 4. **Review the plan** as the base skill says, and against the quality rules, checking each for its failure on both sides.
 5. **Build** with the tokens as custom properties.
-6. **Render and look.** While working, at laptop and phone size, at rest with nothing opened, and once with each panel or drawer open. Before calling a design finished, at every device class the product supports, in each theme. For variations, render one representative screen per direction first (desktop, default state) and show the user; expand to other device classes, states and screens only after the user picks a direction. Ask of each screenshot: does it look shipped and maintained, and like this product rather than any other? Can a stranger say in three seconds what it is for and what to press? Is it the layout for this size, or another one stretched?
-7. **Compare with the best** (3): the screenshot beside two or three best-in-class real products of the same kind. This comes before anyone else sees the work. Without screenshots, follow the fallback in section 3.
-8. **Measure** with the audit (10) at each size and theme, at rest.
-9. **Fix** what the comparison, the screenshots and the numbers show. Check the build against the inventory row by row.
-10. **Report** each screen's main task, the references it was compared with (or that the comparison was not done, and why), the inventory with its counts by level, the numbers before and after, each rule you bent and why, and the model that did the design.
+6. **Render and look.** While working, at laptop and phone size, at rest with nothing opened, and once with each panel or drawer open. Before calling a design finished, at every device class the product supports, in each theme. Before carrying an approved look to a second page, compare it beside the first and scale visual volume down for quieter tasks (lists, settings, lobbies). For variations, render one representative screen per direction first (desktop, default state) and show the user; expand only after they pick a direction. Ask of each screenshot: does it look shipped and maintained, and like this product? Can a stranger say in three seconds what it is for and what to press? Is it the layout for this size, or another one stretched?
+7. **Compare with the best** (3): side by side with two or three strong real products of the same kind, including a calm, trust-oriented, long-use reference, checking both too loud and too flat and recording which direction each revision moved. Without screenshots, follow the fallback in section 3.
+8. **Measure** with the audit (10) at each size and theme, at rest, and run a rendered pixel-contrast check on any text over gradients or images.
+9. **Fix** what the comparison, screenshots and numbers show. Check the build against the inventory row by row.
+10. **Report** each screen's main task, the references used and revision direction (or why comparison was skipped), the inventory counts by level, the numbers before and after, any audit overage surfaced as an open decision for the owner, and the model that did the design.
 
-**Variations.** When the user has to choose, show two or three, built from the same content and the same core, beside the current page as the control, with the inventory. Render each direction as one representative screen first (desktop, default state) and show the user. Only after the user picks a direction, expand it to other device classes, states and screens. Variations of one product share its identity: the same system, palette and typefaces, as its `DESIGN.md` gives them. Each differs from the others in one or two deliberate choices that you name (the layout of the first screen, how dense it is, where the brand colour sits). Change the palette or the typefaces across variations only when the palette or the typefaces are what is being chosen.
+**Variations.** When the user has to choose, show two or three, built from the same content and core beside the current page as the control, with the inventory. Always include a quiet-but-polished option that preserves depth, warmth and contrast rather than flattening everything to zero. Render one representative screen per direction first (desktop, default state) and show the user; expand only after they pick. Variations share the product's identity (`DESIGN.md` system, palette, typefaces) and differ in one or two named choices unless the palette or typefaces are what is being chosen.
 
 ## 10. The audit
 
@@ -162,21 +160,16 @@ Pass the system as `{ type: 'website' }`, `{ type: 'application' }`, `{ type: 'g
 | Text colours, at most | 12 | 10 | 10 | 14 |
 | Background colours, at most | 14 | 12 | 12 | not judged |
 | Corner radii, at most | 4 | 4 | 4 | 6 |
+| Styling hue families, at most | 2 | 2 | 2 | 3 |
+| Decorated elements (`decoratedShare`) | 20% | 5% | 5% | chrome only: 5% |
 | Text failing contrast | 0 | 0 | 0 | 0 |
 | Sideways scroll | none | none | none | none |
 
-"Code" is text inside `pre`, `code`, `kbd` or `samp`. Text over an image or gradient is counted apart as `lowContrastOnImage`, because its real contrast cannot be computed: check it by eye.
+"Code" is text inside `pre`, `code`, `kbd` or `samp`. `stylingHues` counts distinct non-neutral hue families (OKLCH chroma `>= 0.04`, excluding `<img>`, SVG and `[data-fixed-hue]` semantics, using peak detection so blended lighting does not merge separate families); single-hue coloured area has no ceiling. On games, whole-screen `decoratedShare` is reported and not judged so crafted play surfaces and pieces are never penalised; `chromeDecoratedShare` judges chrome only (elements outside `[data-play-surface]`, inside `[data-game-chrome]`, or inside chrome landmarks when `data-play-surface` is absent). `audit.js` cannot compute true contrast over gradients or images (`textOnImage` / `lowContrastOnImage`): verify those against `4.5:1` (normal) / `3:1` (large) with a rendered pixel-contrast check.
 
-The rest is reported for you to judge, with no target, because each can be wrong in both directions:
+Reported without a target: the page colour (`info` notes pure white/grey-white or near black), `colouredSurfaces` (large coloured areas), and `controls` / `controlsVisible` / `controlsInView` (a drop in `controls` flags a lost control; moving controls behind triggers lowers only the visible counts). `node ${CLAUDE_SKILL_DIR}/check-palette.js <design file>` checks every palette pairing before building and exits non-zero on failure.
 
-- **The page colour.** `info` says when the page is white or grey-white, or near black. Either can be right when it was chosen.
-- **`controls`** counts every link, button, input and control role in the document, shown or not, so a control in a closed panel still counts. If it fell against the baseline, find each missing control in the inventory. **`controlsVisible`** and **`controlsInView`** count those shown now and those on the first screen: after a jammed screen is redesigned they fall while `controls` holds.
-- **`decoratedShare`** is the share of visible elements carrying a gradient, a shadow or another effect. Near zero on a game is flat; most elements is ornament everywhere.
-- **`colouredSurfaces`** lists the large areas with visible colour. None at all is black and white; many different hues is a rainbow.
-
-`node ${CLAUDE_SKILL_DIR}/check-palette.js <design file>` checks a palette table before anything is built: the contrast of every text and background pairing in each theme. It exits non-zero when one fails.
-
-A measure may go past its target for a reason. Say so in the report and do not bend the design to the number. The audit cannot see whether a page is well composed; that is what the screenshots are for.
+**Owner-only exceptions:** any measure past its target in `over` is an open decision for the owner — never wave an overage through yourself. Fix it, or surface the exact measure and reason for owner approval. The audit cannot judge composition; that is what the screenshots are for.
 
 ## 11. Briefing another model or agent
 
