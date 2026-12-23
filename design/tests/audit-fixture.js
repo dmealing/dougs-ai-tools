@@ -553,6 +553,23 @@ function runPage(rootBody, options) {
   expect('data-game-chrome inside data-play-surface is judged as chrome',
     nestedRes.over.filter((line) => line.startsWith('chromeDecoratedShare')), ['chromeDecoratedShare 1 > 0.05']);
 
+  // A layout wrapper around the play surface is not chrome, decorated or not,
+  // unless it is marked data-game-chrome.
+  const wrappedGame = (wrapperAttributes) => node('body', { backgroundColor: 'rgb(24, 20, 17)' }, '', [
+    node('div', { boxShadow: 'rgba(0,0,0,0.5) 0px 0px 40px 0px inset' }, '', [
+      node('div', {}, '', [
+        node('header', { backgroundColor: 'rgb(34, 29, 25)' }, '', [], {}, { width: 1440, height: 48 }),
+        node('main', { backgroundColor: 'rgb(26, 92, 62)' }, '', [], { 'data-play-surface': '' }, { width: 1200, height: 760 }),
+      ], {}, { width: 1440, height: 808 }),
+    ], wrapperAttributes, { width: 1440, height: 900 }),
+  ]);
+  const wrapped = runPage(wrappedGame({}), { type: 'game' }).measures;
+  expect('wrappers around the play surface are not counted as chrome',
+    [wrapped.chromeElements, wrapped.chromeDecorated], [1, 0]);
+  const marked = runPage(wrappedGame({ 'data-game-chrome': '' }), { type: 'game' }).measures;
+  expect('a wrapper marked data-game-chrome is judged as chrome, with what it holds outside the play surface',
+    [marked.chromeElements, marked.chromeDecorated], [3, 1]);
+
   // Continuous blended light bridge across every intermediate hue bin between
   // amber (~80deg) and emerald (~155deg) still keeps both families separate.
   const bridgeGame = node('body', { backgroundColor: 'rgb(24, 20, 17)' }, '', [

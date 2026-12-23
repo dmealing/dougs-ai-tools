@@ -239,7 +239,7 @@
       if (hasAttr(at, 'data-game-chrome')) return true;
       if (hasAttr(at, 'data-play-surface')) return false;
     }
-    if (hasExplicitPlaySurface) return true;
+    if (hasExplicitPlaySurface) return !playSurfaceWrappers.has(element);
     for (let at = element; at && at.nodeType === 1 && at !== document.body; at = at.parentElement) {
       if (CHROME_TAGS.has(at.tagName.toUpperCase())) return true;
       if (CHROME_ROLES.has(getAttr(at, 'role').trim().toLowerCase())) return true;
@@ -286,6 +286,11 @@
   const hasExplicitPlaySurface =
     hasAttr(document.body, 'data-play-surface') ||
     elements.some((element) => hasAttr(element, 'data-play-surface'));
+  const playSurfaceWrappers = new Set();
+  for (const element of elements) {
+    if (!hasAttr(element, 'data-play-surface')) continue;
+    for (let at = element.parentElement; at; at = at.parentElement) playSurfaceWrappers.add(at);
+  }
 
   for (const element of elements) {
     const tag = element.tagName.toUpperCase();
