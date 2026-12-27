@@ -1,9 +1,8 @@
 # Commands the validation pipeline runs for this repository.
 # Hosted CI is not set up here, so this runs locally.
-# The test command also runs shellcheck over the shell scripts, so there is
-# no separate lint command.
 commands:
   test: 'sh tests/run.sh'
+  lint: 'git ls-files -z "*.sh" | xargs -0 -r shellcheck'
 
 # Public repository: keep PR bodies short and the run intent out of them.
 pr:
