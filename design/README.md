@@ -2,7 +2,7 @@
 
 > **Experimental.** The rules, the targets and the design-file format may change. Tell us what breaks.
 
-A Claude Code skill for any work that changes how a web page, an app screen or a game screen looks. It is a layer on top of Anthropic's [`frontend-design`](https://github.com/anthropics/skills/tree/main/skills/frontend-design) skill: it tells the agent to load that skill first and then adds what that skill leaves open. Three quality rules, a quality bar, three style systems chosen by what is being built, starting palettes with exact values, a feature inventory that keeps every feature reachable through a redesign, a per-project `DESIGN.md`, a brief template, and two scripts that measure the result. It recommends Claude Fable for design work and tells you so before it starts.
+A Claude Code skill for any work that changes how a web page, an app screen or a game screen looks. It is a layer on top of Anthropic's [`frontend-design`](https://github.com/anthropics/skills/tree/main/skills/frontend-design) skill: it tells the agent to load that skill first and then adds what that skill leaves open. Three quality rules, a quality bar, three style systems chosen by what is being built, starting palettes with exact values, a feature inventory that keeps every feature reachable through a redesign, a per-project `DESIGN.md`, a brief template, and two scripts that measure the result. It names Claude Opus at high effort as the first choice for design work, and tells you before it starts if the session is on something else.
 
 ## Why a layer, and why so few rules
 
@@ -35,14 +35,14 @@ Anthropic's `frontend-design` skill already does the hard part: it makes the mod
 | One screen size | **Seven device classes**, from a phone to a 4K wall, each with its own layout |
 | The plan lives in one conversation | **`DESIGN.md`** in the repository, so the tenth page matches the first |
 | Self-critique by eye | **A comparison with the best of its kind**, an audit that counts, per system, and a palette checker |
-| No word on the model | **A recommendation** (Claude Fable), with the choice left to you |
+| No word on the model | **A first choice** (Claude Opus at high effort), with the decision left to you |
 
 ## What the skill does
 
 When UI work starts, the agent:
 
 1. **Loads Anthropic's `frontend-design` skill** and follows it. If it is not installed the agent reads it from its source and tells you how to install it.
-2. **Checks the model.** If the session is not on Claude Fable it says so once and asks whether to switch or continue. It never switches by itself.
+2. **Checks the model.** If the session is not on Claude Opus at high effort it says so once and asks whether to switch or continue. If you chose Claude Fable it carries on. It never switches by itself.
 3. **Names the style system** for each surface: website, web application or web game, and whether a work screen is control-dense.
 4. **Reads `DESIGN.md`** at the repository root if there is one, and uses its values exactly. If there is none and the work is a new design or a restyle, it decides the values and writes the file first.
 5. **Names the main task of each screen** and the core that stays visible, and puts the rest behind labelled triggers.
@@ -50,7 +50,9 @@ When UI work starts, the agent:
 7. **Chooses the colour for the product** from its subject within the hue budget, then the tokens, checked for contrast by script.
 8. **Plans, reviews the plan, builds, takes screenshots** at rest and with each panel open, at every device class the product supports, scaling volume down on quieter secondary pages.
 9. **Compares each screenshot with strong real products** (including a calm long-use reference) on both walls (too loud and too flat) and fixes what fails.
-10. **Measures** with `audit.js` (plus rendered pixel contrast for text over gradients/images) and reports the references, revision direction, inventory, numbers and any audit overage as an open decision for the owner (never waved through).
+10. **Measures** with `audit.js` (plus rendered pixel contrast for text over gradients/images).
+11. **Asks for one fresh look:** a new subagent sees only the request and the screenshots and says what a picky user would complain about. The agent fixes what it agrees with, in two rounds at most.
+12. **Reports** the references, revision direction, inventory, numbers and any audit overage as an open decision for the owner (never waved through).
 
 When you have to choose between variations, they share the product's identity (the same system, palette and typefaces), differ in one or two named choices, and always include a quiet-but-polished option that preserves depth, warmth and contrast rather than flattening everything to zero. Earlier versions made each variation use a different palette family, layout and typeface, which produced three unrelated products instead of three options for one.
 
@@ -89,11 +91,11 @@ Neither sees whether a page is well composed or looks like its kind. The screens
 
 ## What it costs
 
-The skill itself costs nothing to run. The model it recommends does: **Claude Fable costs more per token than the other models, and some plans bill it separately.** The skill asks before design work starts and continues on the current model if you say so. It never changes the model and never starts a Fable session for you.
+The skill adds no charge of its own; the work uses your plan or API usage as any session does, and high effort uses more tokens than a lower setting. The fresh look at the screenshots starts a subagent, at most twice. **Claude Fable costs more per token than Opus, and some plans bill it separately,** so the skill suggests it only for a problem Opus at high effort has already failed on once, or uses it when you ask for it by name. It never changes the model and never starts a Fable session for you.
 
-If you want `/design` to always run its turn on Fable, add `model: fable` to the front matter of the installed `SKILL.md`. Check how your plan bills Fable first. That setting applies only when you type the command; when the agent loads the skill by itself the session keeps its model.
+If you want `/design` to always run its turn on Opus at high effort, add `model: opus` and `effort: high` to the front matter of the installed `SKILL.md`. The model applies only when you type the command: when the agent loads the skill by itself the session keeps its model. The effort applies for the rest of that turn either way.
 
-The recommendation is a judgment, not a benchmark result. Public design leaderboards put the top few models within noise of each other. Fable is recommended here for design work done inside a real repository, where it has to read the existing code and keep to a written plan.
+The order is a judgment, not a benchmark result: the current Opus does this work about as well and faster, and the stronger model is kept for what Opus fails on.
 
 ## Install
 
