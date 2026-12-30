@@ -1,6 +1,6 @@
 ---
 name: design
-description: Use for any work that changes how a web page, app screen or game screen looks - designing, redesigning, restyling, building or reviewing a UI, making variations or mockups, choosing colours, type or layout, or writing a prompt that asks a model to design. A layer on top of Anthropic's frontend-design skill - load that first. This adds what it leaves open - three quality rules (one main task per screen with the rest a step away, polish over ornament, a layout per device class), a quality bar (every screenshot is compared side by side with best-in-class real products of the same kind before it is shown), colour chosen per product with no default and no banned palette, three style systems chosen by what is being built (website, web application, web game), starting palettes with exact tokens, a feature inventory that keeps every feature reachable through a redesign, a per-project DESIGN.md, a measured audit and a brief template - and recommends Claude Fable for design work.
+description: Use for any work that changes how a web page, app screen or game screen looks - designing, redesigning, restyling, building or reviewing a UI, making variations or mockups, choosing colours, type or layout, or writing a prompt that asks a model to design. A layer on top of Anthropic's frontend-design skill - load that first. This adds what it leaves open - three quality rules (one main task per screen with the rest a step away, polish over ornament, a layout per device class), a quality bar (every screenshot is compared side by side with best-in-class real products of the same kind before it is shown), colour chosen per product with no default and no banned palette, three style systems chosen by what is being built (website, web application, web game), starting palettes with exact tokens, a feature inventory that keeps every feature reachable through a redesign, a per-project DESIGN.md, a measured audit and a brief template - and names Claude Opus at high effort as the first choice for design work.
 ---
 
 # Design
@@ -21,17 +21,16 @@ Its sibling skills are worth loading when the work calls for them: `canvas-desig
 
 **Where sources disagree,** the order is: what the user asked for; then the project's `DESIGN.md`; then the floors (section 8) and the rule that no feature becomes unreachable (section 6); then the quality rules below; then the base skill's general advice. The base skill's advice on heroes is for websites: an application has no hero.
 
-## 2. Use the strongest design model
+## 2. Which model designs
 
-UI design work should run on the strongest design model available. **The recommended model is Claude Fable.**
+**Claude Opus at high effort makes the design decisions first.** The current Opus does this work about as well as Claude Fable, and faster. Fable is kept for a problem Opus at high effort has already failed on once, or for when the user asks for Fable by name.
 
 Design work means deciding how something looks: a palette, type, layout, a component's appearance, a mockup, a set of variations, a design brief. Applying values that are already decided is not design work and can run on any model.
 
-- **If this session is on Fable,** carry on.
-- **If it is not,** say so once, before any design decision: "This is UI design work. The design skill recommends Claude Fable for it. Switch with `/model fable`, or tell me to continue on the current model." Then do what the user says. A new session can start on it with `claude --model fable`.
+- **If this session is on another model or a lower effort,** say so once, before any design decision, and name the commands: `/model opus` and `/effort high`. Then do what the user says. If the user chose Fable, carry on.
 - **If nobody is there to answer** (a headless or unattended run), continue on the current model.
-- **When you delegate,** a subagent that makes design decisions gets Fable: `model: fable` in its definition, or the model option when you start it. Do not hand design decisions to a smaller, faster model to save time.
-- **Never switch models yourself and never start a Fable session on the user's behalf.** Fable costs more than other models and some plans bill it separately. The choice is the user's.
+- **When you delegate design decisions,** use a subagent with `model: opus` and `effort: high`, in its definition or when you start it. Never hand them to a smaller, faster model.
+- **If Opus at high effort has failed once on a problem,** say what failed and suggest Fable for that problem. Never switch models yourself and never start a Fable session on the user's behalf: the choice is the user's.
 - Say in the final report which model made the design decisions.
 
 ## 3. The quality rules and the quality bar
@@ -138,7 +137,7 @@ The base skill's process (plan, review the plan against the brief, build, critiq
 6. **Render and look.** While working, at laptop and phone size, at rest with nothing opened, and once with each panel or drawer open. Before calling a design finished, at every device class the product supports, in each theme. Before carrying an approved look to a second page, compare it beside the first and scale visual volume down for quieter tasks (lists, settings, lobbies). For variations, render one representative screen per direction first (desktop, default state) and show the user; expand only after they pick a direction. Ask of each screenshot: does it look shipped and maintained, and like this product? Can a stranger say in three seconds what it is for and what to press? Is it the layout for this size, or another one stretched?
 7. **Compare with the best** (3): side by side with two or three strong real products of the same kind, including a calm, trust-oriented, long-use reference, checking both too loud and too flat and recording which direction each revision moved. Without screenshots, follow the fallback in section 3.
 8. **Measure** with the audit (10) at each size and theme, at rest, and run a rendered pixel-contrast check on any text over gradients or images.
-9. **Fix** what the comparison, screenshots and numbers show. Check the build against the inventory row by row.
+9. **Fix** what the comparison, screenshots and numbers show. Check the build against the inventory row by row. Then give a fresh subagent only the request and the screenshots, and ask what a picky user would complain about. Fix what you agree with. Two rounds at most.
 10. **Report** each screen's main task, the references used and revision direction (or why comparison was skipped), the inventory counts by level, the numbers before and after, any audit overage surfaced as an open decision for the owner, and the model that did the design.
 
 **Variations.** When the user has to choose, show two or three, built from the same content and core beside the current page as the control, with the inventory. Always include a quiet-but-polished option that preserves depth, warmth and contrast rather than flattening everything to zero. Render one representative screen per direction first (desktop, default state) and show the user; expand only after they pick. Variations share the product's identity (`DESIGN.md` system, palette, typefaces) and differ in one or two named choices unless the palette or typefaces are what is being chosen.
