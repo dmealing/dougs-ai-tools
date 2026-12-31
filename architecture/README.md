@@ -13,8 +13,8 @@ You can also run it by name: `/architecture`.
 ## What it does
 
 1. **Sizes the job first.** A tool for one person, on one machine, with little data gets two questions and then stops. The skill is meant to keep a small thing small.
-2. **Asks the rest only for something bigger:** the shape of the program, where each fact lives, how much each screen reads, what happens with a second copy or a second run, what is a special case, and what to measure.
-3. **Ends with three checks:** count the parts and remove those nothing needs today, follow one record through the whole design (late, twice and halfway), and cut every sentence that decides nothing.
+2. **Asks the rest only for something bigger:** the shape of the program, where each fact lives, how much each screen reads, what happens with a second copy or a second run, what is a special case, what to measure, and in what order to build it, with a trial before anything is charged, sent or deleted for real.
+3. **Ends with three checks:** count the parts and remove those nothing needs today, follow one record through the whole design (late, twice, out of order and halfway), and cut every sentence that decides nothing.
 
 The questions are in [SKILL.md](https://github.com/dmealing/dougs-ai-tools/blob/main/architecture/skills/architecture/SKILL.md), which is short enough to be read whole. Each pattern has an entry in [patterns.md](https://github.com/dmealing/dougs-ai-tools/blob/main/architecture/skills/architecture/patterns.md) with when to use it, when not, an invented example and a link to a public source. The agent opens that file only for the entry it needs.
 
@@ -74,14 +74,21 @@ Requirements: Claude Code. The skill starts no other session and calls no servic
 
 ## What a test showed
 
-Before the first release, fresh agents designed two invented things, with and without the skill, on the same model and effort. Judges who were not told which was which scored the designs on a sheet written beforehand.
+Before the first release, fresh agents designed three invented things, with and without the skill, on the same model and effort. Judges who were not told which was which scored the designs on a sheet written beforehand. After round 1 the skill got a question on build order and trial runs, and a clearer one on late and repeated events. Round 2 tested that version.
 
-| | With the skill | Without |
-|---|---|---|
-| A small web application with a dashboard, a night job and two calendars (3 designs each) | 19.5 of 21 | 14.7 of 21 |
-| A one-person command that reads a text file (2 designs each) | 10 of 10, 497 words | 9 of 10, 834 words |
+| Round | Task | With the skill | Without |
+|---|---|---|---|
+| 1 | A web application with a dashboard, a night job and two calendars (3 designs each) | 19.5 of 21 | 14.7 of 21 |
+| 1 | A one-person command that reads a text file (2 designs each) | 10 of 10, 497 words | 9 of 10, 834 words |
+| 2 | The same web application, 3 new designs with the skill, on a longer sheet | 24.5 of 27 | 18.2 of 27 |
+| 2 | A web application for volunteer crews with offline phones (2 designs each) | 24.5 of 27 | 16.8 of 27 |
 
-Read this with care. It is ten designs on one model, and the designs made with the skill can be recognised by their form. Part of the gain is that they say things the others leave unsaid, such as the number of queries per screen. They were not better at the rules of the subject itself, and under a word limit they left out a build order that the others had.
+Read this with care:
+
+- It is a small number of designs on one model, and the judge was the same model.
+- The designs made with the skill can be recognised by what they say, even with the layout made alike, so the judging was not fully blind.
+- The sheet asks for some of the same things as the skill. Part of the gain is that the designs say things the others leave unsaid, such as the number of queries per screen.
+- They were not better at the rules of the subject itself. Both designs for the volunteer crews missed a case with a late phone update that the designs without the skill handled.
 
 ## Tests
 
@@ -89,7 +96,7 @@ Read this with care. It is ten designs on one model, and the designs made with t
 sh architecture/tests/run.sh
 ```
 
-They cover the installer, and check that all 19 patterns are asked about in the skill and explained with a source in the reference file, that the main file stays short, and that the manifests agree.
+They cover the installer, and check that all 19 patterns are asked about in the skill and explained with a source in the reference file, that the skill asks for a build order and a trial, that the main file stays short, and that the manifests agree.
 
 ## Licence
 

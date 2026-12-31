@@ -161,13 +161,14 @@ Join related data, use a view for a join many screens need, and let the database
 
 ## P17. Make every job safe to run twice
 
-A retry, a repeated message or a second copy must not charge, send or count twice.
+A retry, a repeated message or a second copy must not charge, send or count twice. A late or older message must not overwrite newer facts.
 
 - **When:** payments, mail, jobs on a clock, imports, webhooks.
 - **Not:** plain reads.
 - **How:** give each piece of work a key made from what it is (this invoice, this month), not from when it ran. Make the key unique in the database, and send the same key to the provider. Write down the intent before the outside action and the result after it, so a stopped run can be picked up. A lock alone does not cover a stop between the two.
+- **Late or out of order:** keep the time or version the sender gave. Apply a change only when it is newer than what is stored, and work totals out again from the source instead of adding to them. Say what happens to a change that comes before the thing it changes, or after an action that cannot be undone.
 - **Example:** a reminder has the key (visit, "day before"). The row is written first; a second run finds it and sends nothing.
-- **Source:** [Making retries safe with idempotent APIs, Amazon](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)
+- **Source:** [Making retries safe with idempotent APIs, Amazon](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/); [Resequencer, Enterprise Integration Patterns](https://www.enterpriseintegrationpatterns.com/patterns/messaging/Resequencer.html)
 
 ## P18. Keep generated and hand-written code in separate files
 
@@ -188,6 +189,10 @@ A wrong shared part costs more than a copy. If a shared part keeps growing switc
 - **Not:** facts. A price in two places is not a harmless copy (P8).
 - **Example:** two reports both have a date filter and little else in common. They stay two reports.
 - **Source:** [The Wrong Abstraction, Sandi Metz](https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction)
+
+## Build order and a trial run
+
+Question 20 is not one of the 19 patterns. Build a thin path from arrival to the screen first, then add to it. Let anything that charges, sends or deletes run for a while with the real effect switched off: it writes down what it would have done, and a person compares that with what should have happened. Say who compares, and what has to be right before it is switched on. See [Dark Launching, Martin Fowler](https://martinfowler.com/bliki/DarkLaunching.html).
 
 ## A path that is usually too much
 

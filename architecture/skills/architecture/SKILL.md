@@ -5,9 +5,9 @@ description: Use before designing a new app, service, data store, a screen that 
 
 # Architecture
 
-Answer these questions in the design, each in a line or two, where the reader needs the answer. "Does not apply, because ..." is a good answer. They make you decide, not build: an answer should remove a part more often than it adds one.
+Answer these questions in the design, each in a line or two, where the reader needs it. "Does not apply, because ..." is a good answer. An answer should remove a part more often than it adds one.
 
-P1 to P19 are the patterns behind the questions. When one is unclear or you are about to break it, read its entry in `${CLAUDE_SKILL_DIR}/patterns.md`: when to use it, when not, and the source.
+P1 to P19 are the patterns behind them. When one is unclear or you are about to break it, read its entry in `${CLAUDE_SKILL_DIR}/patterns.md`.
 
 ## Size it first
 
@@ -33,15 +33,15 @@ Write down who uses it, what grows and by how much a day, and what a mistake cos
 
 **Reads**
 
-9. For each screen, how many queries? Write the number. None runs once per row. Join related data and let the database add up. Two separate lists in one join multiply the rows, so use two queries. (P16)
+9. For each screen, how many queries? Write the number. None runs once per row. Join related data and let the database add up. Two lists in one join multiply the rows: use two queries. (P16)
 10. What is asked more than once in a request? Load permissions once and pass them on. (P13)
-11. What is worked out while the person waits? Store it if it is costly, and say what refreshes it. Do not store what is quick to work out. (P5)
+11. What is worked out while the person waits? Store it if it is costly, and say what refreshes it. (P5)
 12. What grows every day? At which levels is it totalled (hour, day, month, year), which level does each date range read, and when is the raw data archived? Medians and percentiles cannot be added up: store counts in fixed bands, or read the rows if they are few. (P6)
 
 **Copies and repeats**
 
 13. What lives only in one program's memory: live values, timers, sessions, positions in a feed? What breaks when a second copy starts? What breaks first at ten times the use? (P1)
-14. For each job, retry and incoming message: what makes a second run harmless? Name the unique key. What happens if it stops halfway, above all between an outside action (a charge, a mail) and writing it down? (P17)
+14. What happens when the same event or job arrives twice, late or out of order? Name the unique key, and what decides which fact is newer: when it happened, not when it arrived. What if it stops halfway, above all between an outside action (a charge, a mail) and writing it down? (P17)
 
 **Same and different**
 
@@ -53,11 +53,12 @@ Write down who uses it, what grows and by how much a day, and what a mistake cos
 **Proof**
 
 19. What will you measure, and what number would change this design? (P7)
+20. In what order is it built, so something useful runs early? What runs as a trial, with the effect off, before it charges, sends or deletes?
 
 ## Before you finish
 
-- **Count the parts:** programs, data stores, queues, outside runners. For each, say what breaks today without it. If nothing does, remove it.
-- **Follow one record** from arrival to the screen, then the same record late, twice, and with the program stopped halfway. Fix what does not hold.
+- **Count the parts:** programs, data stores, queues, outside runners. Remove each one that nothing needs today.
+- **Follow one record** from arrival to the screen, then late, twice, out of order and stopped halfway. Fix what does not hold.
 - **Cut** each sentence that decides nothing.
 
-When you review a design, ask the same questions and report only the ones it answers wrongly or not at all, the costliest first.
+When you review a design, ask the same questions and report only wrong or missing answers, costliest first.

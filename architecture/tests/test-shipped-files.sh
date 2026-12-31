@@ -72,5 +72,6 @@ while [ "$number" -le 19 ]; do
 	check "P$number links to a public source" entry_links
 	number=$((number + 1))
 done
+check "SKILL.md asks for a build order and a trial" grep -qE "^[0-9]+\. In what order is it built.* trial" "$skill"
 
 finish shipped-file
