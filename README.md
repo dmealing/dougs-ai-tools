@@ -98,6 +98,8 @@ sh tests/run.sh
 
 It also runs `claude plugin validate --strict` on every plugin and on the marketplace manifest when `claude` is installed. Each tool also carries its own tests, for example `sh handoff/tests/run.sh`. Code that the tools share (the install logic, the test helpers and the test runner) is in `lib/`.
 
+Using dougs-ai-tools? [Tell us what you're building](https://github.com/dmealing/dougs-ai-tools/issues/new), and star the project if it helps you.
+
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE). The handoff skill drew on an MIT-licensed project; its copyright line and permission notice are in [NOTICE](NOTICE).
