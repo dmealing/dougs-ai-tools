@@ -13,6 +13,7 @@ Each tool lives in its own folder with its own README, install steps and tests. 
 | [context-nudge](context-nudge/) | A prompt hook that tells you and the model how full the context window is: silent until it is 40 percent full or holds 100K tokens, one notice on entry to each of three bands, and a notice on every prompt once compaction is close, so you can finish, compact or hand off in time. Needs `jq` and a one-line status-line addition. | Available |
 | [challenge](challenge/) | A skill for when you doubt a conclusion: one neutral brief goes to two independent headless Claude runs, then a model that cannot see which wrote which writes a differential of where they converged and split. Every run starts two sessions plus a differential step, so it uses plan quota or metered money. | Experimental |
 | [design](design/) | A skill for any work that changes how a web page, app screen or game screen looks. It is a layer on Anthropic's `frontend-design` skill and adds three quality rules (one main task per screen with the rest a step away, polish over ornament, a layout per device class), a quality bar (every screenshot is compared with best-in-class real products of the same kind before it is shown), colour chosen per product with no default and no banned palette, three style systems chosen by what is being built (website, web application, web game), starting palettes with exact tokens, a feature inventory that keeps every feature reachable through a redesign, a per-project `DESIGN.md`, a measured audit and a strict brief template. Names Claude Opus at high effort as the first choice for design work and leaves the choice with you. | Experimental |
+| [architecture](architecture/) | A skill that loads before a new app, service, data store, totals screen or clock job is designed. It asks a short set of questions the design must answer in a line or two each: the fewest parts, one home per fact, few reads per screen, safe with two copies and safe to run twice. Covers 19 patterns, each with when to use it, when not and a public source. A very small tool gets two questions. | Experimental |
 
 ## Install
 
@@ -25,6 +26,7 @@ claude plugin install pickup@dougs-ai-tools   # optional, experimental; declares
 claude plugin install context-nudge@dougs-ai-tools   # optional; see its README for the status-line step
 claude plugin install challenge@dougs-ai-tools   # optional, experimental; every run spends quota or money, see its README
 claude plugin install design@dougs-ai-tools   # optional, experimental; rules and an audit for UI work
+claude plugin install architecture@dougs-ai-tools   # optional, experimental; questions to answer before building
 ```
 
 Each tool's README also describes an install that does not use the plugin system.

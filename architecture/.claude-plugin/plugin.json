@@ -1,0 +1,19 @@
+{
+  "name": "architecture",
+  "displayName": "Architecture",
+  "version": "0.1.0",
+  "description": "Experimental. Questions a design must answer before a new app, service, data store, totals screen or clock job is built: the fewest parts, one home per fact, few reads per screen, safe with two copies and safe to run twice. Covers 19 patterns, each with when to use it, when not and a public source.",
+  "author": {
+    "name": "dmealing"
+  },
+  "homepage": "https://github.com/dmealing/dougs-ai-tools/tree/main/architecture",
+  "repository": "https://github.com/dmealing/dougs-ai-tools",
+  "license": "Apache-2.0",
+  "keywords": [
+    "architecture",
+    "design",
+    "scalability",
+    "modularity",
+    "review"
+  ]
+}
